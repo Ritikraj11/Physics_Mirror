@@ -55,7 +55,9 @@ api.interceptors.request.use(
       }
     }
 
-    if (!config.skipLoading) {
+    const isAwaitAction = method !== 'get' || Boolean(config.showLoading);
+    if (!config.skipLoading && isAwaitAction) {
+      config._loadingTriggered = true;
       triggerGlobalLoading(msg);
     }
 
@@ -66,7 +68,9 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
-    completeGlobalLoading();
+    if (error.config?._loadingTriggered) {
+      completeGlobalLoading();
+    }
     return Promise.reject(error);
   }
 );
@@ -74,13 +78,13 @@ api.interceptors.request.use(
 // Response interceptor to complete loading splash & handle unauthorized errors
 api.interceptors.response.use(
   (response) => {
-    if (!response.config?.skipLoading) {
+    if (response.config?._loadingTriggered) {
       completeGlobalLoading();
     }
     return response;
   },
   (error) => {
-    if (!error.config?.skipLoading) {
+    if (error.config?._loadingTriggered) {
       completeGlobalLoading();
     }
 

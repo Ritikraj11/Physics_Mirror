@@ -2,15 +2,14 @@ import React, { useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Sidebar from '../components/Sidebar';
-import LoadingSplash from '../components/LoadingSplash';
 import { useAuth } from '../context/AuthContext';
 
 const StudentLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return <LoadingSplash progress={80} delay={750} />;
+  if (loading && !user) {
+    return null;
   }
 
   if (!user || (user.role !== 'student' && user.role !== 'admin')) {
