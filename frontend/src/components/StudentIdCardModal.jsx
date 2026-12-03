@@ -12,6 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useAuth } from '../context/AuthContext';
 
 const THEMES = {
   navy: {
@@ -71,7 +72,10 @@ const DEFAULT_PREFS = {
 const PREFS_STORAGE_KEY = 'pm_id_card_prefs';
 const PUBLIC_BASE_URL = (import.meta.env.VITE_PUBLIC_URL || 'https://www.physicsmirror.co.in').replace(/\/+$/, '');
 
-export const StudentIdCardContent = ({ student, inline = false, onClose }) => {
+export const StudentIdCardContent = ({ student, inline = false, onClose, allowCustomize }) => {
+  const { user } = useAuth();
+  const canCustomize = allowCustomize !== undefined ? allowCustomize : user?.role === 'admin';
+
   const [prefs, setPrefs] = useState(() => {
     try {
       const saved = localStorage.getItem(PREFS_STORAGE_KEY);
@@ -80,7 +84,7 @@ export const StudentIdCardContent = ({ student, inline = false, onClose }) => {
       return DEFAULT_PREFS;
     }
   });
-  const [showCustomizer, setShowCustomizer] = useState(inline);
+  const [showCustomizer, setShowCustomizer] = useState(false);
 
   useEffect(() => {
     try {
@@ -119,18 +123,20 @@ export const StudentIdCardContent = ({ student, inline = false, onClose }) => {
         </div>
 
         <div className="flex items-center flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setShowCustomizer((v) => !v)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 border transition ${
-              showCustomizer
-                ? 'bg-[#0c2356] text-[#ffc700] border-[#0c2356]'
-                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-            }`}
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{showCustomizer ? 'Hide Customizer' : 'Customize Card'}</span>
-          </button>
+          {canCustomize && (
+            <button
+              type="button"
+              onClick={() => setShowCustomizer((v) => !v)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 border transition ${
+                showCustomizer
+                  ? 'bg-[#0c2356] text-[#ffc700] border-[#0c2356]'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{showCustomizer ? 'Hide Customizer' : 'Customize Card'}</span>
+            </button>
+          )}
 
           <a
             href={verifyPath}
@@ -163,9 +169,9 @@ export const StudentIdCardContent = ({ student, inline = false, onClose }) => {
         </div>
       </div>
 
-      <div className={`grid gap-6 ${showCustomizer ? 'lg:grid-cols-12 items-start' : 'grid-cols-1'}`}>
-        {/* Customizer Sidebar (Hidden in print) */}
-        {showCustomizer && (
+      <div className={`grid gap-6 ${canCustomize && showCustomizer ? 'lg:grid-cols-12 items-start' : 'grid-cols-1'}`}>
+        {/* Customizer Sidebar (Admin only, Hidden in print) */}
+        {canCustomize && showCustomizer && (
           <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4 text-xs print:hidden">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <span className="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">
@@ -281,7 +287,7 @@ export const StudentIdCardContent = ({ student, inline = false, onClose }) => {
         {/* Printable ID Card Preview Area */}
         <div
           className={`${
-            showCustomizer ? 'lg:col-span-7' : 'col-span-1'
+            canCustomize && showCustomizer ? 'lg:col-span-7' : 'col-span-1'
           } flex justify-center items-center py-2`}
         >
           <div id="printable-id-card" className="flex justify-center">

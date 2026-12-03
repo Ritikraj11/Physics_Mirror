@@ -32,7 +32,7 @@ const StudentIdCard = () => {
           <span>My Virtual ID Card</span>
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Customize, print, or scan your official Physics Mirror QR Identity Card
+          View, print, or scan your official Physics Mirror QR Identity Card
         </p>
       </div>
 
