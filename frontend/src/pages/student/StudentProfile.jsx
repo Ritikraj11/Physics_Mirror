@@ -4,8 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
 const StudentProfile = () => {
-  const { user } = useAuth();
-  const [profile, setProfile] = useState(null);
+  const { user, profile: authProfile, setProfile: setAuthProfile } = useAuth();
+  const [profile, setProfile] = useState(authProfile || null);
   const [loading, setLoading] = useState(true);
 
   // Change password states
@@ -23,9 +23,10 @@ const StudentProfile = () => {
   const fetchProfile = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/auth/me');
-      if (res.data.success) {
+      const res = await api.get('/auth/me', { params: { _t: Date.now() } });
+      if (res.data.success && res.data.profile) {
         setProfile(res.data.profile);
+        setAuthProfile(res.data.profile);
       }
     } catch (err) {
       console.error(err);

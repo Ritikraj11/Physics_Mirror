@@ -130,9 +130,10 @@ const getMe = async (req, res, next) => {
 
     let profile = null;
     if (user.role === 'student') {
-      profile = await Student.findOne({
-        $or: [{ user: user._id }, { studentId: user.studentId }],
-      }).populate('enrolledCourses.batch');
+      const orConditions = [{ user: user._id }];
+      if (user.studentId) orConditions.push({ studentId: user.studentId });
+      if (user.mobile) orConditions.push({ mobile: user.mobile });
+      profile = await Student.findOne({ $or: orConditions }).populate('enrolledCourses.batch');
 
       if (profile) {
         // Calculate dynamic real attendance rate from recorded attendance

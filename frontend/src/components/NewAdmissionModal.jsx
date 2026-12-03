@@ -138,7 +138,31 @@ const NewAdmissionModal = ({
     }
     const reader = new FileReader();
     reader.onload = () => {
-      setFormData((prev) => ({ ...prev, photo: reader.result }));
+      const img = new Image();
+      img.onload = () => {
+        const MAX_SIZE = 400;
+        let { width, height } = img;
+        if (width > height) {
+          if (width > MAX_SIZE) {
+            height = Math.round((height * MAX_SIZE) / width);
+            width = MAX_SIZE;
+          }
+        } else if (height > MAX_SIZE) {
+          width = Math.round((width * MAX_SIZE) / height);
+          height = MAX_SIZE;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        setFormData((prev) => ({ ...prev, photo: compressedDataUrl }));
+      };
+      img.onerror = () => {
+        setFormData((prev) => ({ ...prev, photo: reader.result }));
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };

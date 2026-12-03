@@ -18,8 +18,8 @@ import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
 const StudentDashboard = () => {
-  const { user } = useAuth();
-  const [profile, setProfile] = useState(null);
+  const { user, profile: authProfile, setProfile: setAuthProfile } = useAuth();
+  const [profile, setProfile] = useState(authProfile || null);
   const [recentDpp, setRecentDpp] = useState(null);
   const [recentPayment, setRecentPayment] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,13 +32,19 @@ const StudentDashboard = () => {
     setLoading(true);
     try {
       const [userRes, dppRes, paymentRes] = await Promise.all([
-        api.get('/auth/me'),
+        api.get('/auth/me', { params: { _t: Date.now() } }),
         api.get('/dpp/student').catch(() => ({ data: { data: [] } })),
         api.get('/payments/me').catch(() => ({ data: { payments: [] } })),
       ]);
 
       if (userRes.data?.success && userRes.data?.profile) {
         setProfile(userRes.data.profile);
+        setAuthProfile(userRes.data.profile);
+        try {
+          localStorage.setItem('pm_profile', JSON.stringify(userRes.data.profile));
+        } catch {
+          // ignore storage quota errors
+        }
       }
       if (dppRes.data?.success && dppRes.data?.data?.length > 0) {
         setRecentDpp(dppRes.data.data[0]);
