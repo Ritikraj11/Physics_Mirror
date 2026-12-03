@@ -16,10 +16,13 @@ import {
   MapPin,
   Calendar,
   AlertCircle,
+  Edit2,
+  QrCode,
 } from 'lucide-react';
 import api from '../../services/api';
 import NewAdmissionModal from '../../components/NewAdmissionModal';
 import CollectFeeModal from '../../components/CollectFeeModal';
+import StudentIdCardModal from '../../components/StudentIdCardModal';
 
 const AdminStudents = () => {
   const [students, setStudents] = useState([]);
@@ -34,9 +37,11 @@ const AdminStudents = () => {
 
   // Modals
   const [admissionModalOpen, setAdmissionModalOpen] = useState(false);
+  const [editingStudent, setEditingStudent] = useState(null);
   const [collectFeeModalOpen, setCollectFeeModalOpen] = useState(false);
   const [selectedStudentForFee, setSelectedStudentForFee] = useState(null);
   const [viewStudentModal, setViewStudentModal] = useState(null);
+  const [idCardStudent, setIdCardStudent] = useState(null);
 
   useEffect(() => {
     loadFiltersAndStudents();
@@ -108,7 +113,10 @@ const AdminStudents = () => {
         </div>
 
         <button
-          onClick={() => setAdmissionModalOpen(true)}
+          onClick={() => {
+            setEditingStudent(null);
+            setAdmissionModalOpen(true);
+          }}
           className="px-5 py-2.5 bg-[#0c2356] hover:bg-[#163b96] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center space-x-2 active:scale-95"
         >
           <Plus className="w-4 h-4 text-[#ffc700]" />
@@ -306,6 +314,25 @@ const AdminStudents = () => {
                           </button>
 
                           <button
+                            onClick={() => {
+                              setEditingStudent(student);
+                              setAdmissionModalOpen(true);
+                            }}
+                            title="Edit Student"
+                            className="p-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-lg transition"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            onClick={() => setIdCardStudent(student)}
+                            title="Virtual ID Card"
+                            className="p-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
                             onClick={() => handleOpenFeeCollect(student)}
                             title="Collect Fee"
                             className="p-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition"
@@ -458,6 +485,28 @@ const AdminStudents = () => {
                 Collect Due Fee
               </button>
               <button
+                onClick={() => {
+                  const s = viewStudentModal;
+                  setViewStudentModal(null);
+                  setIdCardStudent(s);
+                }}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl flex items-center space-x-1.5"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                <span>Virtual ID Card</span>
+              </button>
+              <button
+                onClick={() => {
+                  const s = viewStudentModal;
+                  setViewStudentModal(null);
+                  setEditingStudent(s);
+                  setAdmissionModalOpen(true);
+                }}
+                className="px-4 py-2 bg-[#0c2356] hover:bg-[#163b96] text-white font-bold text-xs rounded-xl"
+              >
+                Edit Student
+              </button>
+              <button
                 onClick={() => setViewStudentModal(null)}
                 className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl"
               >
@@ -468,13 +517,17 @@ const AdminStudents = () => {
         </div>
       )}
 
-      {/* Add Admission Modal */}
+      {/* Add / Edit Admission Modal */}
       <NewAdmissionModal
         isOpen={admissionModalOpen}
-        onClose={() => setAdmissionModalOpen(false)}
+        onClose={() => {
+          setAdmissionModalOpen(false);
+          setEditingStudent(null);
+        }}
         onSuccess={() => loadFiltersAndStudents()}
         initialCourses={courses}
         initialBatches={batches}
+        editingStudent={editingStudent}
       />
 
       {/* Collect Fee Modal */}
@@ -483,6 +536,13 @@ const AdminStudents = () => {
         onClose={() => setCollectFeeModalOpen(false)}
         onSuccess={() => loadFiltersAndStudents()}
         preselectedStudent={selectedStudentForFee}
+      />
+
+      {/* Virtual ID Card Modal */}
+      <StudentIdCardModal
+        isOpen={Boolean(idCardStudent)}
+        onClose={() => setIdCardStudent(null)}
+        student={idCardStudent}
       />
 
     </div>

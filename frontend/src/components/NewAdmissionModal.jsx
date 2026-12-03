@@ -2,14 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { X, Info, BookOpen, Check, AlertCircle } from 'lucide-react';
 import api from '../services/api';
 
-const NewAdmissionModal = ({ isOpen, onClose, onSuccess, initialCourses = [], initialBatches = [] }) => {
+const NewAdmissionModal = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  initialCourses = [],
+  initialBatches = [],
+  editingStudent = null,
+}) => {
   const [courses, setCourses] = useState(initialCourses);
   const [batches, setBatches] = useState(initialBatches);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const [formData, setFormData] = useState({
+  const getDefaultForm = () => ({
     studentId: '',
     name: '',
     dob: '',
@@ -31,20 +38,24 @@ const NewAdmissionModal = ({ isOpen, onClose, onSuccess, initialCourses = [], in
     targetClass: '12th',
   });
 
+  const [formData, setFormData] = useState(getDefaultForm);
+
   useEffect(() => {
     if (isOpen) {
       setError('');
       setSuccessMsg('');
       fetchInitialData();
     }
-  }, [isOpen]);
+  }, [isOpen, editingStudent]);
 
   const fetchInitialData = async () => {
     try {
       const [idRes, cRes, bRes] = await Promise.all([
-        api.get('/students/next-id').catch(() => ({ data: { nextId: 'PM26011' } })),
-        courses.length ? Promise.resolve({ data: { data: courses } }) : api.get('/courses'),
-        batches.length ? Promise.resolve({ data: { data: batches } }) : api.get('/batches'),
+        editingStudent
+          ? Promise.resolve({ data: { nextId: editingStudent.studentId } })
+          : api.get('/students/next-id').catch(() => ({ data: { nextId: 'PM26011' } })),
+        initialCourses.length ? Promise.resolve({ data: { data: initialCourses } }) : api.get('/courses'),
+        initialBatches.length ? Promise.resolve({ data: { data: initialBatches } }) : api.get('/batches'),
       ]);
 
       const nextId = idRes.data?.nextId || 'PM26011';
@@ -54,13 +65,49 @@ const NewAdmissionModal = ({ isOpen, onClose, onSuccess, initialCourses = [], in
       setCourses(cList);
       setBatches(bList);
 
-      setFormData((prev) => ({
-        ...prev,
-        studentId: nextId,
-        courseId: cList[0]?._id || '',
-        batchId: bList[0]?._id || '',
-        totalFee: cList[0]?.totalFee || 24000,
-      }));
+      if (editingStudent) {
+        const firstEnrolled = editingStudent.enrolledCourses?.[0] || {};
+        const courseId =
+          typeof firstEnrolled.course === 'object'
+            ? firstEnrolled.course?._id || ''
+            : firstEnrolled.course || '';
+        const batchId =
+          typeof firstEnrolled.batch === 'object'
+            ? firstEnrolled.batch?._id || ''
+            : firstEnrolled.batch || '';
+
+        setFormData({
+          studentId: editingStudent.studentId || '',
+          name: editingStudent.name || '',
+          dob: editingStudent.dob ? String(editingStudent.dob).slice(0, 10) : '',
+          gender: editingStudent.gender || 'Male',
+          mobile: editingStudent.mobile || '',
+          email: editingStudent.email || '',
+          guardianName: editingStudent.guardianName || '',
+          guardianMobile: editingStudent.guardianMobile || '',
+          address: editingStudent.address || '',
+          seatNumber: editingStudent.seatNumber || '',
+          photo: editingStudent.photo || '',
+          courseId: courseId || cList[0]?._id || '',
+          batchId: batchId || bList[0]?._id || '',
+          totalFee: editingStudent.totalFee ?? 20000,
+          admissionDate: editingStudent.admissionDate
+            ? new Date(editingStudent.admissionDate).toISOString().slice(0, 10)
+            : new Date().toISOString().slice(0, 10),
+          customDuration: editingStudent.customDuration || firstEnrolled.customDuration || '',
+          status: editingStudent.status || 'Active',
+          password: '',
+          targetClass: editingStudent.targetClass || '12th',
+        });
+      } else {
+        setFormData({
+          ...getDefaultForm(),
+          studentId: nextId,
+          courseId: cList[0]?._id || '',
+          batchId: bList[0]?._id || '',
+          totalFee: cList[0]?.totalFee || 24000,
+        });
+      }
     } catch (err) {
       console.error('Error fetching modal defaults:', err);
     }
@@ -102,16 +149,28 @@ const NewAdmissionModal = ({ isOpen, onClose, onSuccess, initialCourses = [], in
     setLoading(true);
 
     try {
-      const res = await api.post('/students', formData);
-      if (res.data.success) {
-        setSuccessMsg(`Student admitted successfully! Registration ID: ${res.data.data.studentId}`);
-        setTimeout(() => {
-          onSuccess && onSuccess(res.data.data);
-          onClose();
-        }, 1200);
+      if (editingStudent) {
+        const { password, ...updatePayload } = formData;
+        const res = await api.put(`/students/${editingStudent._id}`, updatePayload);
+        if (res.data.success) {
+          setSuccessMsg(`Student updated successfully! ID: ${res.data.data.studentId}`);
+          setTimeout(() => {
+            onSuccess && onSuccess(res.data.data);
+            onClose();
+          }, 900);
+        }
+      } else {
+        const res = await api.post('/students', formData);
+        if (res.data.success) {
+          setSuccessMsg(`Student admitted successfully! Registration ID: ${res.data.data.studentId}`);
+          setTimeout(() => {
+            onSuccess && onSuccess(res.data.data);
+            onClose();
+          }, 1200);
+        }
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to submit admission');
+      setError(err.response?.data?.message || `Failed to ${editingStudent ? 'update student' : 'submit admission'}`);
     } finally {
       setLoading(false);
     }
@@ -126,7 +185,9 @@ const NewAdmissionModal = ({ isOpen, onClose, onSuccess, initialCourses = [], in
         {/* Header - Matches New_admission.png */}
         <div className="bg-[#1a56db] text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <h2 className="text-lg font-bold">New Admission</h2>
+            <h2 className="text-lg font-bold">
+              {editingStudent ? `Update Student (${editingStudent.studentId})` : 'New Admission'}
+            </h2>
           </div>
           <button
             onClick={onClose}
@@ -437,19 +498,21 @@ const NewAdmissionModal = ({ isOpen, onClose, onSuccess, initialCourses = [], in
                 </select>
               </div>
 
-              <div>
-                <label className="block text-slate-700 font-semibold mb-1">
-                  Initial Password
-                </label>
-                <input
-                  type="text"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="student123"
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1a56db] outline-none"
-                />
-              </div>
+              {!editingStudent && (
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">
+                    Initial Password
+                  </label>
+                  <input
+                    type="text"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="student123"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1a56db] outline-none"
+                  />
+                </div>
+              )}
 
             </div>
           </div>
@@ -469,11 +532,11 @@ const NewAdmissionModal = ({ isOpen, onClose, onSuccess, initialCourses = [], in
               className="px-6 py-2 text-xs font-bold text-white bg-[#1a56db] hover:bg-[#1546b3] rounded-lg shadow-md transition disabled:opacity-60 flex items-center space-x-1.5"
             >
               {loading ? (
-                <span>Submitting...</span>
+                <span>{editingStudent ? 'Updating...' : 'Submitting...'}</span>
               ) : (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Submit Admission</span>
+                  <span>{editingStudent ? 'Update Student' : 'Submit Admission'}</span>
                 </>
               )}
             </button>

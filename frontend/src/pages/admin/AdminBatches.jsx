@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Clock,
   Plus,
@@ -6,6 +7,7 @@ import {
   CheckCircle,
   XCircle,
   Calendar,
+  CalendarCheck,
   MapPin,
   Trash2,
   Edit2,
@@ -23,6 +25,7 @@ const AdminBatches = () => {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingBatch, setEditingBatch] = useState(null);
   const [selectedBatchStudents, setSelectedBatchStudents] = useState(null);
 
   useEffect(() => {
@@ -104,7 +107,10 @@ const AdminBatches = () => {
         </div>
 
         <button
-          onClick={() => setModalOpen(true)}
+          onClick={() => {
+            setEditingBatch(null);
+            setModalOpen(true);
+          }}
           className="px-5 py-2.5 bg-[#0c2356] hover:bg-[#163b96] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center space-x-2 active:scale-95"
         >
           <Plus className="w-4 h-4 text-[#ffc700]" />
@@ -221,16 +227,38 @@ const AdminBatches = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <button
-                  onClick={() => handleViewStudents(batch._id)}
-                  className="px-3 py-1.5 bg-[#e8f0fe] text-[#1967d2] hover:bg-sky-100 font-bold rounded-lg transition flex items-center space-x-1"
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  <span>View Students</span>
-                </button>
+              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center space-x-1.5">
+                  <button
+                    onClick={() => handleViewStudents(batch._id)}
+                    className="px-2.5 py-1.5 bg-[#e8f0fe] text-[#1967d2] hover:bg-sky-100 font-bold rounded-lg transition flex items-center space-x-1"
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    <span>Students</span>
+                  </button>
+
+                  <Link
+                    to={`/admin/attendance?batchId=${batch._id}`}
+                    title="Manage Attendance"
+                    className="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-lg transition flex items-center space-x-1"
+                  >
+                    <CalendarCheck className="w-3.5 h-3.5" />
+                    <span>Attendance</span>
+                  </Link>
+                </div>
 
                 <div className="flex items-center space-x-1">
+                  <button
+                    onClick={() => {
+                      setEditingBatch(batch);
+                      setModalOpen(true);
+                    }}
+                    title="Edit Batch"
+                    className="p-1.5 text-slate-500 hover:text-[#163b96] rounded-lg transition"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+
                   <button
                     onClick={() => handleToggleStatus(batch._id, batch.status)}
                     title="Toggle Active/Inactive"
@@ -326,13 +354,17 @@ const AdminBatches = () => {
         </div>
       )}
 
-      {/* Add Batch Modal */}
+      {/* Add / Edit Batch Modal */}
       <AddBatchModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingBatch(null);
+        }}
         onSuccess={() => fetchBatches()}
         faculties={faculties}
         courses={courses}
+        editingBatch={editingBatch}
       />
 
     </div>

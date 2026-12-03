@@ -18,6 +18,7 @@ import {
   LogOut,
   FolderOpen,
   FileUp,
+  QrCode,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -36,6 +37,10 @@ const Sidebar = ({ role = 'admin', isOpen = true, onClose }) => {
     { name: 'Courses', path: '/admin/courses', icon: BookOpen },
     { name: 'Batches', path: '/admin/batches', icon: Clock },
     { name: 'Faculties', path: '/admin/faculties', icon: GraduationCap },
+    { name: 'Manage Attendance', path: '/admin/attendance', icon: CalendarCheck },
+    { name: 'Upload & Manage DPP', path: '/admin/dpp', icon: FileUp },
+    { name: 'Active Sessions', path: '/admin/active-batches', icon: CheckCircle },
+    { name: 'Syllabus & Schedule', path: '/admin/assigned-batches', icon: BookMarked },
     { name: 'Payments', path: '/admin/payments', icon: CreditCard },
     { name: 'Reports', path: '/admin/reports', icon: BarChart3 },
     { name: 'Notices', path: '/admin/notices', icon: Bell },
@@ -53,6 +58,7 @@ const Sidebar = ({ role = 'admin', isOpen = true, onClose }) => {
 
   const studentNav = [
     { name: 'Student Dashboard', path: '/student', icon: LayoutDashboard },
+    { name: 'My Virtual ID Card', path: '/student/id-card', icon: QrCode },
     { name: 'Your Enrollments', path: '/student/enrollments', icon: FolderOpen },
     { name: 'My Profile', path: '/student/profile', icon: UserCheck },
     { name: 'My Courses & DPP', path: '/student/courses', icon: BookOpen },

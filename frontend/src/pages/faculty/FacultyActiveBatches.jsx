@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, Users, Calendar, MapPin, CalendarCheck, BookOpen } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 const FacultyActiveBatches = () => {
+  const { user } = useAuth();
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -87,7 +89,7 @@ const FacultyActiveBatches = () => {
 
             <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
               <Link
-                to={`/faculty/attendance?batchId=${batch._id}`}
+                to={`${user?.role === 'admin' ? '/admin' : '/faculty'}/attendance?batchId=${batch._id}`}
                 className="w-full py-2 bg-[#0c2356] hover:bg-[#163b96] text-white font-bold rounded-xl text-center flex items-center justify-center space-x-1.5 transition"
               >
                 <CalendarCheck className="w-4 h-4 text-[#ffc700]" />

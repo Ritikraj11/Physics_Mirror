@@ -7,8 +7,11 @@ const {
   updateStudent,
   deleteStudent,
   generateNextStudentId,
+  verifyStudentById,
 } = require('../controllers/studentController');
 const { protect, authorize } = require('../middleware/authMiddleware');
+
+router.get('/verify/:studentId', verifyStudentById);
 
 router.get('/next-id', protect, authorize('admin'), async (req, res, next) => {
   try {

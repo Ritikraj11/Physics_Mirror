@@ -51,22 +51,26 @@ const getFacultyById = async (req, res, next) => {
 // @access  Faculty Private
 const getMyBatches = async (req, res, next) => {
   try {
-    const faculty = await Faculty.findOne({
-      $or: [{ user: req.user._id }, { facultyId: req.user.facultyId }, { email: req.user.email }],
-    });
+    let batches = [];
+    if (req.user.role === 'admin') {
+      batches = await Batch.find({}).populate('course').sort({ createdAt: 1 });
+    } else {
+      const faculty = await Faculty.findOne({
+        $or: [{ user: req.user._id }, { facultyId: req.user.facultyId }, { email: req.user.email }],
+      });
 
-    if (!faculty) {
-      const batches = await Batch.find({ status: 'Active' });
-      return res.status(200).json({ success: true, count: batches.length, data: batches });
+      if (!faculty) {
+        batches = await Batch.find({ status: 'Active' }).populate('course');
+      } else {
+        batches = await Batch.find({
+          $or: [
+            { _id: { $in: faculty.assignedBatches } },
+            { faculty: faculty._id },
+            { facultyName: faculty.name },
+          ],
+        }).populate('course');
+      }
     }
-
-    const batches = await Batch.find({
-      $or: [
-        { _id: { $in: faculty.assignedBatches } },
-        { faculty: faculty._id },
-        { facultyName: faculty.name },
-      ],
-    }).populate('course');
 
     const enriched = await Promise.all(
       batches.map(async (batch) => {
@@ -93,20 +97,22 @@ const getMyStudents = async (req, res, next) => {
   try {
     const { batchId, search } = req.query;
 
-    const faculty = await Faculty.findOne({
-      $or: [{ user: req.user._id }, { facultyId: req.user.facultyId }, { email: req.user.email }],
-    });
-
     let batchIds = [];
-    if (faculty) {
-      const batches = await Batch.find({
-        $or: [
-          { _id: { $in: faculty.assignedBatches } },
-          { faculty: faculty._id },
-          { facultyName: faculty.name },
-        ],
+    if (req.user.role !== 'admin') {
+      const faculty = await Faculty.findOne({
+        $or: [{ user: req.user._id }, { facultyId: req.user.facultyId }, { email: req.user.email }],
       });
-      batchIds = batches.map((b) => b._id);
+
+      if (faculty) {
+        const batches = await Batch.find({
+          $or: [
+            { _id: { $in: faculty.assignedBatches } },
+            { faculty: faculty._id },
+            { facultyName: faculty.name },
+          ],
+        });
+        batchIds = batches.map((b) => b._id);
+      }
     }
 
     let query = {};

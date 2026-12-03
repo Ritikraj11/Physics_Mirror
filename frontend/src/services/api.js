@@ -1,19 +1,13 @@
 import axios from 'axios';
 import { triggerGlobalLoading, completeGlobalLoading } from '../context/LoadingContext';
 
-// Backend URL resolution with automatic Render fallback in production
-const isLocalhost =
-  typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-
-const RAW_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (!isLocalhost ? 'https://physics-mirror-api.onrender.com' : '');
-
-const API_BASE_URL = RAW_BASE_URL ? RAW_BASE_URL.replace(/\/+$/, '') : '';
+// Use same-origin `/api` proxy (Vercel rewrites in production, Vite proxy in dev)
+// to avoid WiFi/ISP blocks or DNS issues with `*.onrender.com` and eliminate CORS overhead.
+const DIRECT_API_URL = (import.meta.env.VITE_API_URL || 'https://physics-mirror-api.onrender.com').replace(/\/+$/, '');
 
 const api = axios.create({
-  baseURL: API_BASE_URL ? `${API_BASE_URL}/api` : '/api',
+  baseURL: '/api',
+  timeout: 35000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -83,9 +77,23 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error) => {
+  async (error) => {
     if (error.config?._loadingTriggered) {
       completeGlobalLoading();
+    }
+
+    // Fallback: if same-origin `/api` proxy fails with a network error, retry once via direct backend URL
+    if (!error.response && error.config && !error.config._retriedDirect && DIRECT_API_URL) {
+      try {
+        const retryConfig = {
+          ...error.config,
+          _retriedDirect: true,
+          baseURL: `${DIRECT_API_URL}/api`,
+        };
+        return await api.request(retryConfig);
+      } catch (retryErr) {
+        error = retryErr;
+      }
     }
 
     // Sanitize technical errors into polite, human-friendly general errors

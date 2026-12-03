@@ -12,6 +12,7 @@ import {
   Download,
   AlertCircle,
   CheckCircle,
+  QrCode,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -134,10 +135,17 @@ const StudentDashboard = () => {
             </p>
           </div>
 
-          <div className="sm:ml-auto pt-2 sm:pt-0">
+          <div className="sm:ml-auto pt-2 sm:pt-0 flex flex-col sm:items-end gap-2">
             <span className="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full text-xs font-bold">
               ● Active Enrollment
             </span>
+            <Link
+              to="/student/id-card"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-[#ffc700] hover:bg-[#eeb900] text-[#0c2356] rounded-xl text-xs font-extrabold shadow transition"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>Virtual ID Card</span>
+            </Link>
           </div>
 
         </div>

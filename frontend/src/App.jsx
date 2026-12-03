@@ -9,6 +9,7 @@ import StudentLayout from './layouts/StudentLayout';
 // Public Pages
 import LandingPage from './pages/LandingPage';
 import Login from './pages/auth/Login';
+import StudentIdVerify from './pages/public/StudentIdVerify';
 
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -35,6 +36,7 @@ import StudentEnrollments from './pages/student/StudentEnrollments';
 import StudentProfile from './pages/student/StudentProfile';
 import StudentCourses from './pages/student/StudentCourses';
 import StudentFees from './pages/student/StudentFees';
+import StudentIdCard from './pages/student/StudentIdCard';
 
 function App() {
   return (
@@ -42,6 +44,7 @@ function App() {
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/verify-id/:studentId" element={<StudentIdVerify />} />
 
       {/* Admin Portal */}
       <Route path="/admin" element={<AdminLayout />}>
@@ -53,6 +56,11 @@ function App() {
         <Route path="reports" element={<AdminReports />} />
         <Route path="notices" element={<AdminNotices />} />
         <Route path="courses" element={<AdminCourses />} />
+        <Route path="attendance" element={<FacultyAttendance />} />
+        <Route path="dpp" element={<FacultyDPP />} />
+        <Route path="active-batches" element={<FacultyActiveBatches />} />
+        <Route path="assigned-batches" element={<FacultyAssignedBatches />} />
+        <Route path="faculty-students" element={<FacultyStudents />} />
         <Route path="settings" element={<AdminSettings />} />
       </Route>
 
@@ -73,6 +81,7 @@ function App() {
         <Route path="profile" element={<StudentProfile />} />
         <Route path="courses" element={<StudentCourses />} />
         <Route path="fees" element={<StudentFees />} />
+        <Route path="id-card" element={<StudentIdCard />} />
       </Route>
 
       {/* Fallback */}

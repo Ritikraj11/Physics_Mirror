@@ -1,9 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Clock, Check, AlertCircle } from 'lucide-react';
 import api from '../services/api';
 
-const AddBatchModal = ({ isOpen, onClose, onSuccess, faculties = [], courses = [] }) => {
-  const [formData, setFormData] = useState({
+const AddBatchModal = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  faculties = [],
+  courses = [],
+  editingBatch = null,
+}) => {
+  const getInitialState = () => ({
     name: '',
     timeSlot: '05:00 AM - 07:00 AM',
     targetClass: 'Class 12th + JEE Mains',
@@ -17,8 +24,40 @@ const AddBatchModal = ({ isOpen, onClose, onSuccess, faculties = [], courses = [
     description: '',
   });
 
+  const [formData, setFormData] = useState(getInitialState);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setError('');
+      if (editingBatch) {
+        const facultyId =
+          typeof editingBatch.faculty === 'object'
+            ? editingBatch.faculty?._id || ''
+            : editingBatch.faculty || '';
+        const courseId =
+          typeof editingBatch.course === 'object'
+            ? editingBatch.course?._id || ''
+            : editingBatch.course || '';
+        setFormData({
+          name: editingBatch.name || '',
+          timeSlot: editingBatch.timeSlot || '05:00 AM - 07:00 AM',
+          targetClass: editingBatch.targetClass || 'Class 12th + JEE Mains',
+          faculty: facultyId,
+          facultyName: editingBatch.facultyName || editingBatch.faculty?.name || 'Arun Sir',
+          course: courseId,
+          courseName: editingBatch.courseName || editingBatch.course?.name || '',
+          room: editingBatch.room || 'Hall A - Einstein Wing',
+          capacity: editingBatch.capacity ?? 40,
+          status: editingBatch.status || 'Active',
+          description: editingBatch.description || '',
+        });
+      } else {
+        setFormData(getInitialState());
+      }
+    }
+  }, [isOpen, editingBatch]);
 
   const timeOptions = [
     '05:00 AM - 07:00 AM',
@@ -61,14 +100,17 @@ const AddBatchModal = ({ isOpen, onClose, onSuccess, faculties = [], courses = [
         course: formData.course || undefined,
         facultyName: formData.facultyName || 'Arun Sir',
       };
-      const res = await api.post('/batches', payload);
+      const res = editingBatch
+        ? await api.put(`/batches/${editingBatch._id}`, payload)
+        : await api.post('/batches', payload);
       if (res.data.success) {
         onSuccess && onSuccess(res.data.data);
         onClose();
       }
     } catch (err) {
       setError(
-        err.response?.data?.message || 'Unable to create batch. Please check the entered details and try again.'
+        err.response?.data?.message ||
+          `Unable to ${editingBatch ? 'update' : 'create'} batch. Please check the entered details and try again.`
       );
     } finally {
       setLoading(false);
@@ -84,7 +126,7 @@ const AddBatchModal = ({ isOpen, onClose, onSuccess, faculties = [], courses = [
         <div className="bg-[#0c2356] text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Clock className="w-5 h-5 text-[#ffc700]" />
-            <h2 className="text-base font-bold">Add New Batch</h2>
+            <h2 className="text-base font-bold">{editingBatch ? 'Update Batch' : 'Add New Batch'}</h2>
           </div>
           <button onClick={onClose} className="p-1 rounded-lg hover:bg-white/10 text-white transition">
             <X className="w-5 h-5" />
@@ -252,7 +294,15 @@ const AddBatchModal = ({ isOpen, onClose, onSuccess, faculties = [], courses = [
               className="px-5 py-2 text-xs font-bold text-[#0c2356] bg-[#ffc700] hover:bg-[#eeb900] rounded-lg shadow-md transition disabled:opacity-60 flex items-center space-x-1"
             >
               <Check className="w-4 h-4" />
-              <span>{loading ? 'Creating...' : 'Create Batch'}</span>
+              <span>
+                {loading
+                  ? editingBatch
+                    ? 'Updating...'
+                    : 'Creating...'
+                  : editingBatch
+                  ? 'Update Batch'
+                  : 'Create Batch'}
+              </span>
             </button>
           </div>
         </form>

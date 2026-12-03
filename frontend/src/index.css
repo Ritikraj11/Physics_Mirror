@@ -35,15 +35,17 @@
   background-size: 20px 20px;
 }
 
-/* Print styling for Fee Receipts */
+/* Print styling for Fee Receipts & Student ID Cards */
 @media print {
   body * {
     visibility: hidden;
   }
-  #printable-receipt, #printable-receipt * {
+  #printable-receipt, #printable-receipt *,
+  #printable-id-card, #printable-id-card * {
     visibility: visible;
   }
-  #printable-receipt {
+  #printable-receipt,
+  #printable-id-card {
     position: absolute;
     left: 0;
     top: 0;
@@ -51,6 +53,8 @@
     margin: 0;
     padding: 20px;
     box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
 
