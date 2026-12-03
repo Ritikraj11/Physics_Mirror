@@ -19,6 +19,7 @@ import {
   FolderOpen,
   FileUp,
   QrCode,
+  Video,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -42,6 +43,7 @@ const Sidebar = ({ role = 'admin', isOpen = true, onClose }) => {
     { name: 'Active Sessions', path: '/admin/active-batches', icon: CheckCircle },
     { name: 'Syllabus & Schedule', path: '/admin/assigned-batches', icon: BookMarked },
     { name: 'Payments', path: '/admin/payments', icon: CreditCard },
+    { name: 'Events & Gallery', path: '/admin/events', icon: Video },
     { name: 'Reports', path: '/admin/reports', icon: BarChart3 },
     { name: 'Notices', path: '/admin/notices', icon: Bell },
     { name: 'Settings & Security', path: '/admin/settings', icon: Settings },
@@ -54,6 +56,8 @@ const Sidebar = ({ role = 'admin', isOpen = true, onClose }) => {
     { name: 'My Assigned Batches', path: '/faculty/assigned-batches', icon: BookMarked },
     { name: 'Manage Attendance', path: '/faculty/attendance', icon: CalendarCheck },
     { name: 'Upload DPP', path: '/faculty/dpp', icon: FileUp },
+    { name: 'Collect Fee & Receipts', path: '/faculty/payments', icon: CreditCard },
+    { name: 'Post Events & Videos', path: '/faculty/events', icon: Video },
   ];
 
   const studentNav = [

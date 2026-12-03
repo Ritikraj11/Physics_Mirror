@@ -24,6 +24,10 @@ import {
   Compass,
   Building,
   ExternalLink,
+  Image as ImageIcon,
+  Video,
+  Youtube,
+  X,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import api from '../services/api';
@@ -31,6 +35,9 @@ import api from '../services/api';
 const LandingPage = () => {
   const [batches, setBatches] = useState([]);
   const [courses, setCourses] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [eventFilter, setEventFilter] = useState('All');
+  const [lightboxImage, setLightboxImage] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
@@ -52,12 +59,14 @@ const LandingPage = () => {
   const fetchBatchesAndCourses = async () => {
     try {
       setLoadingData(true);
-      const [bRes, cRes] = await Promise.all([
+      const [bRes, cRes, eRes] = await Promise.all([
         api.get('/batches').catch(() => ({ data: { data: [] } })),
         api.get('/courses').catch(() => ({ data: { data: [] } })),
+        api.get('/events').catch(() => ({ data: { data: [] } })),
       ]);
       setBatches(bRes.data?.data || []);
       setCourses(cRes.data?.data || []);
+      setEvents(eRes.data?.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -796,6 +805,186 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Events, Gallery & YouTube Classes Section */}
+      <section id="events" className="py-20 bg-[#f8fafc] border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div className="space-y-2 max-w-2xl">
+              <span className="text-xs font-bold text-[#163b96] uppercase tracking-widest bg-sky-100 px-3 py-1 rounded-full">
+                CAMPUS LIFE & FREE LECTURES
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-black text-[#0c2356]">
+                Events, Gallery & YouTube Classes
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base">
+                Explore campus celebrations, physics lab demonstrations, and conceptual YouTube video lectures by Physics Mirror faculty.
+              </p>
+            </div>
+
+            <div className="flex items-center flex-wrap gap-2">
+              {[
+                { id: 'All', label: 'All Media' },
+                { id: 'image', label: 'Event Photos', icon: ImageIcon },
+                { id: 'video', label: 'Videos', icon: Video },
+                { id: 'youtube', label: 'YouTube', icon: Youtube },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setEventFilter(tab.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
+                      eventFilter === tab.id
+                        ? 'bg-[#0c2356] text-[#ffc700] shadow-md'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {Icon && <Icon className="w-3.5 h-3.5" />}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {(() => {
+            const visibleEvents =
+              eventFilter === 'All'
+                ? events
+                : events.filter((item) => item.mediaType === eventFilter);
+
+            if (visibleEvents.length === 0) {
+              return (
+                <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
+                  <Sparkles className="w-8 h-8 text-[#ffc700] mx-auto" />
+                  <h3 className="text-base font-bold text-[#0c2356]">
+                    Campus Highlights & Video Lectures Coming Soon
+                  </h3>
+                  <p className="text-xs text-slate-500 max-w-md mx-auto">
+                    Our faculty and admin team regularly publish event photos, student felicitation moments, and physics video lectures here.
+                  </p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {visibleEvents.map((item) => (
+                  <div
+                    key={item._id}
+                    className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="aspect-video bg-slate-900 relative overflow-hidden">
+                        {item.mediaType === 'image' && (
+                          <button
+                            type="button"
+                            onClick={() => setLightboxImage(item)}
+                            className="w-full h-full block cursor-zoom-in"
+                          >
+                            <img
+                              src={item.mediaData}
+                              alt={item.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                            />
+                          </button>
+                        )}
+
+                        {item.mediaType === 'video' && (
+                          <video
+                            src={item.mediaData}
+                            controls
+                            playsInline
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+
+                        {item.mediaType === 'youtube' && (
+                          <iframe
+                            src={`https://www.youtube.com/embed/${item.youtubeEmbedId}`}
+                            title={item.title}
+                            className="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        )}
+
+                        <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[#0c2356]/90 text-[#ffc700] shadow pointer-events-none">
+                          {item.category || 'Campus Event'}
+                        </span>
+                      </div>
+
+                      <div className="p-5 space-y-2">
+                        <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+                          <span className="flex items-center space-x-1">
+                            <Calendar className="w-3.5 h-3.5 text-[#163b96]" />
+                            <span>
+                              {new Date(item.eventDate || item.createdAt).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </span>
+                          <span className="uppercase font-bold text-[#163b96]">
+                            {item.mediaType === 'youtube' ? 'YouTube' : item.mediaType}
+                          </span>
+                        </div>
+
+                        <h3 className="text-base font-black text-[#0c2356] line-clamp-2">
+                          {item.title}
+                        </h3>
+                        {item.description && (
+                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </div>
+      </section>
+
+      {/* Image Lightbox Modal */}
+      {lightboxImage && (
+        <div
+          onClick={() => setLightboxImage(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl"
+          >
+            <div className="bg-[#0c2356] text-white px-5 py-3 flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-bold">{lightboxImage.title}</h4>
+                <p className="text-[11px] text-sky-200">{lightboxImage.category}</p>
+              </div>
+              <button
+                onClick={() => setLightboxImage(null)}
+                className="p-1.5 rounded-lg hover:bg-white/10 text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="bg-black flex items-center justify-center max-h-[75vh]">
+              <img
+                src={lightboxImage.mediaData}
+                alt={lightboxImage.title}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
+            {lightboxImage.description && (
+              <p className="p-4 text-xs text-slate-600">{lightboxImage.description}</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Visit Our Institute Section (Exact Address & Directions Requested by User) */}
       <section id="visit" className="py-20 bg-white">

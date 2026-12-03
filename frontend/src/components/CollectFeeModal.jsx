@@ -278,6 +278,10 @@ const CollectFeeModal = ({ isOpen, onClose, onSuccess, preselectedStudent = null
                     {collectedPayment.paymentMode}
                   </span>
                 </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-500 font-semibold">Received By:</span>
+                  <span className="font-bold text-[#0c2356]">{collectedPayment.collectedBy || 'Admin Desk'}</span>
+                </div>
                 {collectedPayment.transactionId && (
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500 font-semibold">Transaction Ref:</span>

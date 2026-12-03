@@ -138,8 +138,42 @@ const getMyPayments = async (req, res, next) => {
   }
 };
 
+// @desc    Delete a payment receipt and reverse student fee balance
+// @route   DELETE /api/payments/:id
+// @access  Private (Admin only)
+const deletePayment = async (req, res, next) => {
+  try {
+    const payment = await Payment.findById(req.params.id);
+    if (!payment) {
+      return res.status(404).json({ success: false, message: 'Receipt not found' });
+    }
+
+    // Reverse the payment amount on the associated student's fee ledger
+    const student =
+      (payment.student && (await Student.findById(payment.student))) ||
+      (payment.studentId && (await Student.findOne({ studentId: payment.studentId })));
+
+    if (student) {
+      const updatedFeePaid = Math.max(0, (student.feePaid || 0) - (payment.amount || 0));
+      student.feePaid = updatedFeePaid;
+      student.pendingFee = Math.max(0, (student.totalFee || 0) - updatedFeePaid);
+      await student.save();
+    }
+
+    await payment.deleteOne();
+
+    res.status(200).json({
+      success: true,
+      message: `Receipt ${payment.receiptNo} deleted and student fee balance updated`,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getPayments,
   collectFee,
   getMyPayments,
+  deletePayment,
 };

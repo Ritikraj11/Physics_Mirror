@@ -62,6 +62,12 @@ const getAdminDashboardStats = async (req, res, next) => {
           amount: p.amount,
           date: p.paymentDate,
           mode: p.paymentMode,
+          collectedBy: p.collectedBy || 'Admin Desk',
+          courseName: p.courseName || 'Physics Coaching',
+          batchName: p.batchName || 'General Batch',
+          balanceDueAfter: p.balanceDueAfter ?? 0,
+          transactionId: p.transactionId || '',
+          remarks: p.remarks || '',
         })),
       },
     });

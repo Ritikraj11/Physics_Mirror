@@ -42,7 +42,7 @@ const AdminDashboard = () => {
   const fetchDashboardStats = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/reports/dashboard');
+      const res = await api.get('/reports/dashboard', { params: { _t: Date.now() } });
       if (res.data.success) {
         setStats(res.data.data);
       }
@@ -53,7 +53,22 @@ const AdminDashboard = () => {
     }
   };
 
-  const handlePrintPayment = (p) => {
+  const handlePrintPayment = async (p) => {
+    try {
+      const res = await api.get('/payments', {
+        params: { search: p.receiptNo, limit: 1, _t: Date.now() },
+      });
+      const fullPayment =
+        res.data?.data?.find((item) => item.receiptNo === p.receiptNo) || res.data?.data?.[0];
+      if (fullPayment) {
+        setSelectedReceipt(fullPayment);
+        setReceiptModalOpen(true);
+        return;
+      }
+    } catch (err) {
+      // Fallback to summary fields if lookup fails
+    }
+
     setSelectedReceipt({
       receiptNo: p.receiptNo,
       studentName: p.student,
@@ -61,10 +76,12 @@ const AdminDashboard = () => {
       amount: p.amount,
       paymentDate: p.date,
       paymentMode: p.mode || 'UPI / QR',
-      courseName: 'Physics Coaching',
-      batchName: 'Batch',
-      balanceDueAfter: 0,
-      collectedBy: 'Admin Desk',
+      courseName: p.courseName || 'Physics Coaching',
+      batchName: p.batchName || 'General Batch',
+      balanceDueAfter: p.balanceDueAfter ?? 0,
+      collectedBy: p.collectedBy || 'Admin Desk',
+      transactionId: p.transactionId || '',
+      remarks: p.remarks || '',
     });
     setReceiptModalOpen(true);
   };

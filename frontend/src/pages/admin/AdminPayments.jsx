@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { CreditCard, Search, Plus, Printer, Eye, Download, Wallet, ArrowDownRight } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { CreditCard, Search, Plus, Printer, Eye, Download, Wallet, ArrowDownRight, Trash2, RefreshCw } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import CollectFeeModal from '../../components/CollectFeeModal';
 import FeeReceiptModal from '../../components/FeeReceiptModal';
 
 const AdminPayments = () => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -12,21 +15,24 @@ const AdminPayments = () => {
   const [selectedReceipt, setSelectedReceipt] = useState(null);
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
 
-  useEffect(() => {
-    fetchPayments();
-  }, []);
-
-  const fetchPayments = async () => {
+  const fetchPayments = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get('/payments');
+      const res = await api.get('/payments', { params: { _t: Date.now(), limit: 200 } });
       setPayments(res.data?.data || []);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchPayments();
+    const handleFocus = () => fetchPayments();
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [fetchPayments]);
 
   const filtered = payments.filter((p) => {
     if (!searchTerm) return true;
@@ -35,7 +41,8 @@ const AdminPayments = () => {
       p.receiptNo?.toLowerCase().includes(term) ||
       p.studentName?.toLowerCase().includes(term) ||
       p.studentId?.toLowerCase().includes(term) ||
-      p.paymentMode?.toLowerCase().includes(term)
+      p.paymentMode?.toLowerCase().includes(term) ||
+      p.collectedBy?.toLowerCase().includes(term)
     );
   });
 
@@ -44,6 +51,25 @@ const AdminPayments = () => {
   const handlePrint = (payment) => {
     setSelectedReceipt(payment);
     setReceiptModalOpen(true);
+  };
+
+  const handleDelete = async (payment) => {
+    if (
+      !window.confirm(
+        `Delete receipt ${payment.receiptNo} for ${payment.studentName} (₹${payment.amount?.toLocaleString('en-IN')})?\n\nThis will also reverse the paid amount back to the student's pending fee.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      const res = await api.delete(`/payments/${payment._id}`);
+      if (res.data?.success) {
+        setPayments((prev) => prev.filter((p) => p._id !== payment._id));
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to delete receipt');
+    }
   };
 
   return (
@@ -60,13 +86,24 @@ const AdminPayments = () => {
           </p>
         </div>
 
-        <button
-          onClick={() => setCollectModalOpen(true)}
-          className="px-5 py-2.5 bg-[#10b981] hover:bg-[#059669] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center space-x-2 active:scale-95"
-        >
-          <CreditCard className="w-4 h-4" />
-          <span>+ Collect Student Fee</span>
-        </button>
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={fetchPayments}
+            title="Refresh Receipts"
+            className="px-3 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs rounded-xl shadow-sm transition flex items-center space-x-1.5"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+
+          <button
+            onClick={() => setCollectModalOpen(true)}
+            className="px-5 py-2.5 bg-[#10b981] hover:bg-[#059669] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center space-x-2 active:scale-95"
+          >
+            <CreditCard className="w-4 h-4" />
+            <span>+ Collect Student Fee</span>
+          </button>
+        </div>
       </div>
 
       {/* Top Ledger Summary Cards */}
@@ -132,9 +169,10 @@ const AdminPayments = () => {
                 <th className="py-3 px-4">STUDENT NAME</th>
                 <th className="py-3 px-4">AMOUNT PAID</th>
                 <th className="py-3 px-4">PAYMENT MODE</th>
+                <th className="py-3 px-4">RECEIVED BY</th>
                 <th className="py-3 px-4">DATE</th>
                 <th className="py-3 px-4">BALANCE REMAINING</th>
-                <th className="py-3 px-4 text-center">PRINT RECEIPT</th>
+                <th className="py-3 px-4 text-center">ACTIONS</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -158,6 +196,9 @@ const AdminPayments = () => {
                         {p.paymentMode}
                       </span>
                     </td>
+                    <td className="py-3 px-4 font-semibold text-[#0c2356]">
+                      {p.collectedBy || 'Admin Desk'}
+                    </td>
                     <td className="py-3 px-4 text-slate-500">
                       {new Date(p.paymentDate).toLocaleDateString('en-IN', {
                         day: '2-digit',
@@ -173,19 +214,31 @@ const AdminPayments = () => {
                       )}
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <button
-                        onClick={() => handlePrint(p)}
-                        className="px-3 py-1 bg-slate-100 hover:bg-[#0c2356] hover:text-white text-slate-700 font-bold rounded-lg transition inline-flex items-center space-x-1"
-                      >
-                        <Printer className="w-3.5 h-3.5" />
-                        <span>Print</span>
-                      </button>
+                      <div className="inline-flex items-center space-x-1.5">
+                        <button
+                          onClick={() => handlePrint(p)}
+                          className="px-3 py-1 bg-slate-100 hover:bg-[#0c2356] hover:text-white text-slate-700 font-bold rounded-lg transition inline-flex items-center space-x-1"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>Print</span>
+                        </button>
+
+                        {isAdmin && (
+                          <button
+                            onClick={() => handleDelete(p)}
+                            title="Delete Receipt"
+                            className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 rounded-lg transition"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-slate-400">
+                  <td colSpan={9} className="py-8 text-center text-slate-400">
                     No transactions match your search.
                   </td>
                 </tr>

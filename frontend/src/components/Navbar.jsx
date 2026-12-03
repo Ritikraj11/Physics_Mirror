@@ -60,6 +60,9 @@ const Navbar = () => {
             <a href="#faculty" className="text-sky-100 hover:text-[#ffc700] transition">
               Arun Sir
             </a>
+            <a href="#events" className="text-sky-100 hover:text-[#ffc700] transition">
+              Events & Videos
+            </a>
             <a href="#visit" className="text-[#ffc700] font-semibold hover:text-white transition">
               Visit Institute
             </a>

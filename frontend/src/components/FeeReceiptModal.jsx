@@ -135,8 +135,8 @@ const FeeReceiptModal = ({ isOpen, onClose, payment }) => {
               <p className="text-[10px] text-slate-400">
                 * Computer generated receipt. Valid with Physics Mirror seal.
               </p>
-              <p className="text-[10px] text-slate-400">
-                Collected by: <span className="font-semibold text-slate-700">{payment.collectedBy || 'Admin Desk'}</span>
+              <p className="text-[10px] text-slate-500 mt-0.5">
+                Received by: <span className="font-bold text-[#0c2356]">{payment.collectedBy || 'Admin Desk'}</span>
               </p>
             </div>
 
