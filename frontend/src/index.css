@@ -58,3 +58,23 @@
   }
 }
 
+/* Smooth continuous auto-scroll carousel for Topper Students */
+@keyframes topperScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-topper-scroll {
+  display: flex;
+  width: max-content;
+  animation: topperScroll 24s linear infinite;
+}
+
+.animate-topper-scroll:hover {
+  animation-play-state: paused;
+}
+

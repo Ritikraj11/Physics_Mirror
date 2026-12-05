@@ -22,6 +22,8 @@ import AdminNotices from './pages/admin/AdminNotices';
 import AdminCourses from './pages/admin/AdminCourses';
 import AdminSettings from './pages/admin/AdminSettings';
 import ManageEvents from './pages/admin/ManageEvents';
+import AdminToppers from './pages/admin/AdminToppers';
+import AdminEnquiries from './pages/admin/AdminEnquiries';
 
 // Faculty Pages
 import FacultyDashboard from './pages/faculty/FacultyDashboard';
@@ -63,6 +65,8 @@ function App() {
         <Route path="assigned-batches" element={<FacultyAssignedBatches />} />
         <Route path="faculty-students" element={<FacultyStudents />} />
         <Route path="events" element={<ManageEvents />} />
+        <Route path="toppers" element={<AdminToppers />} />
+        <Route path="enquiries" element={<AdminEnquiries />} />
         <Route path="settings" element={<AdminSettings />} />
       </Route>
 

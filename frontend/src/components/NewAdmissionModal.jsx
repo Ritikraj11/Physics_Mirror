@@ -174,7 +174,19 @@ const NewAdmissionModal = ({
 
     try {
       if (editingStudent) {
-        const { password, ...updatePayload } = formData;
+        const updatePayload = { ...formData };
+        const trimmedPwd = (updatePayload.password || '').trim();
+        if (trimmedPwd) {
+          if (trimmedPwd.length < 6) {
+            setError('New password must be at least 6 characters long');
+            setLoading(false);
+            return;
+          }
+          updatePayload.password = trimmedPwd;
+        } else {
+          delete updatePayload.password;
+        }
+
         const res = await api.put(`/students/${editingStudent._id}`, updatePayload);
         if (res.data.success) {
           setSuccessMsg(`Student updated successfully! ID: ${res.data.data.studentId}`);
@@ -522,21 +534,19 @@ const NewAdmissionModal = ({
                 </select>
               </div>
 
-              {!editingStudent && (
-                <div>
-                  <label className="block text-slate-700 font-semibold mb-1">
-                    Initial Password
-                  </label>
-                  <input
-                    type="text"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="student123"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1a56db] outline-none"
-                  />
-                </div>
-              )}
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">
+                  {editingStudent ? 'Change Password (Optional)' : 'Initial Password'}
+                </label>
+                <input
+                  type="text"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder={editingStudent ? 'Leave blank to keep current' : 'student123'}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1a56db] outline-none"
+                />
+              </div>
 
             </div>
           </div>

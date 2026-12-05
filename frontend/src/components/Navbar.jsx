@@ -17,11 +17,11 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 bg-[#0c2356] text-white shadow-md border-b border-[#163b96]/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-20 gap-4">
 
           {/* Brand Logo & Title */}
-          <Link to="/" className="flex items-center space-x-3.5 group">
-            <div className="relative w-12 h-12 rounded-full bg-white p-1 shadow-md flex items-center justify-center transition-transform group-hover:scale-105 overflow-hidden border border-slate-100">
+          <Link to="/" className="flex items-center space-x-3 group flex-shrink-0">
+            <div className="relative w-11 h-11 rounded-full bg-white p-1 shadow-md flex items-center justify-center transition-transform group-hover:scale-105 overflow-hidden border border-slate-100">
               <img
                 src="/logo.png?v=3"
                 alt="Physics Mirror Logo"
@@ -32,19 +32,19 @@ const Navbar = () => {
                 }}
               />
             </div>
-            <div>
-              <div className="flex items-center text-xl sm:text-2xl font-black tracking-tight leading-none">
+            <div className="whitespace-nowrap">
+              <div className="flex items-center text-lg sm:text-xl font-black tracking-tight leading-none">
                 <span className="text-white">PHYSICS</span>
                 <span className="text-[#ffc700] ml-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]">MIRROR</span>
               </div>
-              <p className="text-[11px] sm:text-xs font-semibold tracking-widest text-sky-200 uppercase mt-0.5">
+              <p className="text-[10px] sm:text-[11px] font-semibold tracking-widest text-sky-200 uppercase mt-0.5">
                 PREMIER INSTITUTE
               </p>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          <nav className="hidden lg:flex items-center space-x-4 xl:space-x-6 text-xs xl:text-sm font-medium whitespace-nowrap">
             <Link to="/" className="text-white hover:text-[#ffc700] transition">
               Home
             </Link>
@@ -61,10 +61,10 @@ const Navbar = () => {
               Arun Sir
             </a>
             <a href="#events" className="text-sky-100 hover:text-[#ffc700] transition">
-              Events & Videos
+              Events
             </a>
             <a href="#visit" className="text-[#ffc700] font-semibold hover:text-white transition">
-              Visit Institute
+              Visit
             </a>
             <a href="#contact" className="text-sky-100 hover:text-[#ffc700] transition">
               Contact
@@ -72,12 +72,12 @@ const Navbar = () => {
           </nav>
 
           {/* Desktop Action Buttons */}
-          <div className="hidden lg:flex items-center space-x-3">
+          <div className="hidden lg:flex items-center space-x-2 flex-shrink-0 whitespace-nowrap">
             {user ? (
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2.5">
                 <button
                   onClick={handlePortalRedirect}
-                  className="px-4 py-2 bg-[#ffc700] hover:bg-[#eeb900] text-[#0c2356] font-bold text-sm rounded-full shadow-md transition flex items-center space-x-1.5"
+                  className="px-4 py-2 bg-[#ffc700] hover:bg-[#eeb900] text-[#0c2356] font-bold text-xs xl:text-sm rounded-full shadow-md transition flex items-center space-x-1.5"
                 >
                   <GraduationCap className="w-4 h-4" />
                   <span>My Portal ({user.role})</span>
@@ -90,24 +90,24 @@ const Navbar = () => {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center space-x-2.5">
+              <div className="flex items-center space-x-2">
                 <Link
                   to="/login?role=student"
-                  className="px-4 py-2 bg-[#ffc700] hover:bg-[#eeb900] text-[#0c2356] font-bold text-xs sm:text-sm rounded-full shadow transition flex items-center space-x-1.5 active:scale-95"
+                  className="px-3.5 py-2 bg-[#ffc700] hover:bg-[#eeb900] text-[#0c2356] font-bold text-xs rounded-full shadow transition flex items-center space-x-1.5 active:scale-95"
                 >
-                  <GraduationCap className="w-4 h-4" />
+                  <GraduationCap className="w-3.5 h-3.5" />
                   <span>Student Login</span>
                 </Link>
                 <Link
                   to="/login?role=faculty"
-                  className="px-3.5 py-2 bg-[#163b96] hover:bg-[#1f4ebb] text-white font-medium text-xs sm:text-sm rounded-full border border-sky-400/30 transition flex items-center space-x-1.5"
+                  className="px-3 py-2 bg-[#163b96] hover:bg-[#1f4ebb] text-white font-medium text-xs rounded-full border border-sky-400/30 transition flex items-center space-x-1.5"
                 >
                   <UserCheck className="w-3.5 h-3.5 text-[#ffc700]" />
                   <span>Faculty</span>
                 </Link>
                 <Link
                   to="/login?role=admin"
-                  className="px-3.5 py-2 bg-[#081738] hover:bg-[#0c2356] text-white font-medium text-xs sm:text-sm rounded-full border border-sky-400/30 transition flex items-center space-x-1.5"
+                  className="px-3 py-2 bg-[#081738] hover:bg-[#0c2356] text-white font-medium text-xs rounded-full border border-sky-400/30 transition flex items-center space-x-1.5"
                 >
                   <Shield className="w-3.5 h-3.5 text-[#ffc700]" />
                   <span>Admin</span>
@@ -131,8 +131,8 @@ const Navbar = () => {
 
       {/* Mobile Drawer (Matches WhatsApp Image 2026-11-08 at 9.13.20 AM.jpeg exactly!) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0c2356]/95 backdrop-blur-md flex flex-col p-6 animate-in slide-in-from-right duration-200">
-          <div className="flex items-center justify-between pb-6 border-b border-sky-800/60">
+        <div className="fixed inset-0 z-[100] h-[100dvh] bg-[#0c2356]/98 backdrop-blur-md flex flex-col p-5 pb-8 overflow-y-auto overscroll-contain animate-in slide-in-from-right duration-200">
+          <div className="flex items-center justify-between pb-4 border-b border-sky-800/60 flex-shrink-0">
             <div className="flex items-center space-x-3">
               <div className="w-12 h-12 rounded-full bg-white p-1 overflow-hidden shadow-md flex items-center justify-center">
                 <img
@@ -160,7 +160,7 @@ const Navbar = () => {
             </button>
           </div>
 
-          <nav className="flex flex-col space-y-4 py-8 text-lg font-medium">
+          <nav className="flex flex-col space-y-1.5 py-4 text-base font-medium flex-shrink-0">
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
@@ -197,6 +197,13 @@ const Navbar = () => {
               Arun Sir (Faculty)
             </a>
             <a
+              href="#events"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-white hover:text-[#ffc700] py-2 px-3"
+            >
+              Events & Videos
+            </a>
+            <a
               href="#visit"
               onClick={() => setMobileMenuOpen(false)}
               className="text-[#ffc700] font-bold hover:text-white py-2 px-3 bg-white/5 rounded-lg"
@@ -212,7 +219,7 @@ const Navbar = () => {
             </a>
           </nav>
 
-          <div className="mt-auto space-y-3 pt-6 border-t border-sky-800/60">
+          <div className="mt-auto space-y-2.5 pt-4 border-t border-sky-800/60 flex-shrink-0">
             {user ? (
               <>
                 <button

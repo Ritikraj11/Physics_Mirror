@@ -20,6 +20,7 @@ import {
   FileUp,
   QrCode,
   Video,
+  MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -44,6 +45,8 @@ const Sidebar = ({ role = 'admin', isOpen = true, onClose }) => {
     { name: 'Syllabus & Schedule', path: '/admin/assigned-batches', icon: BookMarked },
     { name: 'Payments', path: '/admin/payments', icon: CreditCard },
     { name: 'Events & Gallery', path: '/admin/events', icon: Video },
+    { name: 'Toppers / Results', path: '/admin/toppers', icon: Award },
+    { name: 'Enquiries', path: '/admin/enquiries', icon: MessageSquare },
     { name: 'Reports', path: '/admin/reports', icon: BarChart3 },
     { name: 'Notices', path: '/admin/notices', icon: Bell },
     { name: 'Settings & Security', path: '/admin/settings', icon: Settings },

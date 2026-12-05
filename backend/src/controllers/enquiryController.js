@@ -62,8 +62,25 @@ const updateEnquiryStatus = async (req, res, next) => {
   }
 };
 
+// @desc    Delete enquiry
+// @route   DELETE /api/enquiries/:id
+// @access  Private (Admin)
+const deleteEnquiry = async (req, res, next) => {
+  try {
+    const enquiry = await Enquiry.findById(req.params.id);
+    if (!enquiry) {
+      return res.status(404).json({ success: false, message: 'Enquiry not found' });
+    }
+    await enquiry.deleteOne();
+    res.status(200).json({ success: true, message: 'Enquiry deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   submitEnquiry,
   getEnquiries,
   updateEnquiryStatus,
+  deleteEnquiry,
 };

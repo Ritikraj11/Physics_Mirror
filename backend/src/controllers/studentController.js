@@ -206,7 +206,15 @@ const updateStudent = async (req, res, next) => {
       admissionDate,
       customDuration,
       status,
+      password,
     } = req.body;
+
+    if (password !== undefined && String(password).trim() !== '' && String(password).trim().length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Student password must be at least 6 characters long',
+      });
+    }
 
     if (name !== undefined) existing.name = name;
     if (dob !== undefined) existing.dob = dob;
@@ -278,15 +286,32 @@ const updateStudent = async (req, res, next) => {
 
     await existing.save();
 
-    // Sync User record if linked
+    // Sync User record (including optional password reset by Admin)
+    let userDoc = null;
     if (existing.user) {
-      const userUpdates = {};
-      if (name !== undefined) userUpdates.name = existing.name;
-      if (mobile !== undefined) userUpdates.mobile = existing.mobile;
-      if (email !== undefined && existing.email) userUpdates.email = existing.email;
-      if (status !== undefined) userUpdates.isActive = existing.status === 'Active';
-      if (Object.keys(userUpdates).length > 0) {
-        await User.findByIdAndUpdate(existing.user, userUpdates);
+      userDoc = await User.findById(existing.user);
+    } else {
+      const userOr = [];
+      if (existing.studentId) userOr.push({ studentId: existing.studentId });
+      if (existing.mobile) userOr.push({ phone: existing.mobile });
+      if (userOr.length > 0) {
+        userDoc = await User.findOne({ $or: userOr });
+      }
+    }
+
+    if (userDoc) {
+      if (name !== undefined) userDoc.name = existing.name;
+      if (mobile !== undefined) userDoc.phone = existing.mobile;
+      if (email !== undefined && existing.email) userDoc.email = existing.email;
+      if (status !== undefined) userDoc.isActive = existing.status === 'Active';
+      if (password !== undefined && String(password).trim() !== '') {
+        userDoc.password = String(password).trim();
+      }
+      await userDoc.save();
+
+      if (!existing.user) {
+        existing.user = userDoc._id;
+        await existing.save();
       }
     }
 

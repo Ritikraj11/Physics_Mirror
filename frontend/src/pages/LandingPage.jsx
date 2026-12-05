@@ -18,6 +18,8 @@ import {
   Mail,
   MapPin,
   ChevronRight,
+  ChevronLeft,
+  Trophy,
   Calendar,
   Zap,
   Navigation,
@@ -36,6 +38,9 @@ const LandingPage = () => {
   const [batches, setBatches] = useState([]);
   const [courses, setCourses] = useState([]);
   const [events, setEvents] = useState([]);
+  const [toppers, setToppers] = useState([]);
+  const [topperIndex, setTopperIndex] = useState(0);
+  const [topperPaused, setTopperPaused] = useState(false);
   const [eventFilter, setEventFilter] = useState('All');
   const [lightboxImage, setLightboxImage] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
@@ -56,17 +61,27 @@ const LandingPage = () => {
     fetchBatchesAndCourses();
   }, []);
 
+  useEffect(() => {
+    if (toppers.length <= 1 || topperPaused) return;
+    const timer = setInterval(() => {
+      setTopperIndex((prev) => (prev + 1) % toppers.length);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [toppers.length, topperPaused]);
+
   const fetchBatchesAndCourses = async () => {
     try {
       setLoadingData(true);
-      const [bRes, cRes, eRes] = await Promise.all([
+      const [bRes, cRes, eRes, tRes] = await Promise.all([
         api.get('/batches').catch(() => ({ data: { data: [] } })),
         api.get('/courses').catch(() => ({ data: { data: [] } })),
         api.get('/events').catch(() => ({ data: { data: [] } })),
+        api.get('/toppers').catch(() => ({ data: { data: [] } })),
       ]);
       setBatches(bRes.data?.data || []);
       setCourses(cRes.data?.data || []);
       setEvents(eRes.data?.data || []);
+      setToppers(tRes.data?.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -175,7 +190,7 @@ const LandingPage = () => {
             </div>
 
             {/* Right Column (Hero Visual Card & Direct Portals) */}
-            <div className="lg:col-span-5">
+            <div className="hidden lg:block lg:col-span-5">
               <div className="relative bg-gradient-to-br from-[#122e6b] to-[#081738] p-6 sm:p-8 rounded-3xl border border-sky-400/20 shadow-2xl space-y-6">
 
                 {/* Visual Header */}
@@ -289,6 +304,238 @@ const LandingPage = () => {
         </div>
       </section>
 
+      {/* Topper Students Carousel Section */}
+      <section
+        id="toppers"
+        className="pt-14 pb-6 bg-[#f8fafc]"
+        onMouseEnter={() => setTopperPaused(true)}
+        onMouseLeave={() => setTopperPaused(false)}
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div className="space-y-2">
+              <span className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#0c2356] uppercase tracking-widest bg-[#ffc700]/25 border border-[#ffc700]/50 px-3 py-1 rounded-full">
+                <Trophy className="w-3.5 h-3.5 text-[#b45309]" />
+                <span>HALL OF FAME • TOPPER STUDENTS</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-[#0c2356]">
+                Our Shining Toppers
+              </h2>
+            </div>
+
+            {toppers.length > 1 && (
+              <div className="flex items-center space-x-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTopperIndex((prev) => (prev - 1 + toppers.length) % toppers.length)
+                  }
+                  aria-label="Previous topper"
+                  className="p-2.5 rounded-xl bg-white border border-slate-200 text-[#0c2356] hover:bg-[#0c2356] hover:text-[#ffc700] shadow-sm transition"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTopperIndex((prev) => (prev + 1) % toppers.length)}
+                  aria-label="Next topper"
+                  className="p-2.5 rounded-xl bg-white border border-slate-200 text-[#0c2356] hover:bg-[#0c2356] hover:text-[#ffc700] shadow-sm transition"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {toppers.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-8 text-center shadow-sm">
+              <Trophy className="w-8 h-8 text-[#ffc700] mx-auto mb-2" />
+              <p className="text-sm font-bold text-[#0c2356]">
+                Topper Students Showcase Coming Soon
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Our top rankers and board distinction achievers will be featured here.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Mobile View: One Big Rectangular Frame at a Time (Auto-advances every 2 seconds) */}
+              <div className="md:hidden">
+                {(() => {
+                  const topper = toppers[topperIndex % toppers.length];
+                  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                    topper.name || 'Topper'
+                  )}&background=0c2356&color=ffc700&bold=true&size=512`;
+                  return (
+                    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-md overflow-hidden">
+                      <div className="relative w-full h-72 bg-slate-100 overflow-hidden">
+                        <img
+                          src={topper.photo || fallbackAvatar}
+                          alt={topper.name}
+                          className="w-full h-full object-cover object-top"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = fallbackAvatar;
+                          }}
+                        />
+                        <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0c2356]/90 text-[#ffc700] text-[10px] font-extrabold flex items-center space-x-1 shadow">
+                          <Trophy className="w-3 h-3" />
+                          <span>TOPPER</span>
+                        </div>
+                        {topper.rankOrScore && (
+                          <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#ffc700] text-[#0c2356] text-xs font-extrabold shadow-md">
+                            {topper.rankOrScore}
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-5 text-center">
+                        <h3 className="text-xl font-black text-[#0c2356]">{topper.name}</h3>
+                        <p className="text-xs font-mono font-bold text-[#163b96] mt-0.5">
+                          Roll No: {topper.rollNumber}
+                        </p>
+                        {(topper.examOrBatch || topper.year) && (
+                          <p className="text-xs text-slate-500 font-medium mt-1.5">
+                            {[topper.examOrBatch, topper.year].filter(Boolean).join(' • ')}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {toppers.length > 1 && (
+                  <div className="flex items-center justify-center space-x-2 mt-4">
+                    {toppers.map((t, idx) => (
+                      <button
+                        key={t._id}
+                        type="button"
+                        onClick={() => setTopperIndex(idx)}
+                        aria-label={`Show topper ${idx + 1}`}
+                        className={`h-2 rounded-full transition-all ${
+                          idx === topperIndex % toppers.length
+                            ? 'w-7 bg-[#0c2356]'
+                            : 'w-2 bg-slate-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop / Tablet View: Big Rectangular Frame Auto-Scrolling Carousel */}
+              <div className="hidden md:block">
+                {toppers.length === 1 ? (
+                  <div className="flex justify-center">
+                    {(() => {
+                      const topper = toppers[0];
+                      const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                        topper.name || 'Topper'
+                      )}&background=0c2356&color=ffc700&bold=true&size=512`;
+                      return (
+                        <div className="w-80 bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition overflow-hidden">
+                          <div className="relative w-full h-64 bg-slate-100 overflow-hidden">
+                            <img
+                              src={topper.photo || fallbackAvatar}
+                              alt={topper.name}
+                              className="w-full h-full object-cover object-top"
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = fallbackAvatar;
+                              }}
+                            />
+                            <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0c2356]/90 text-[#ffc700] text-[10px] font-extrabold flex items-center space-x-1 shadow">
+                              <Trophy className="w-3 h-3" />
+                              <span>TOPPER</span>
+                            </div>
+                            {topper.rankOrScore && (
+                              <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#ffc700] text-[#0c2356] text-xs font-extrabold shadow">
+                                {topper.rankOrScore}
+                              </div>
+                            )}
+                          </div>
+                          <div className="p-5 text-center">
+                            <h3 className="text-lg font-black text-[#0c2356]">{topper.name}</h3>
+                            <p className="text-xs font-mono font-bold text-[#163b96] mt-0.5">
+                              Roll No: {topper.rollNumber}
+                            </p>
+                            {(topper.examOrBatch || topper.year) && (
+                              <p className="text-xs text-slate-500 font-medium mt-1.5">
+                                {[topper.examOrBatch, topper.year].filter(Boolean).join(' • ')}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                ) : (
+                  <div className="relative overflow-hidden py-2">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#f8fafc] to-transparent z-10" />
+                    <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#f8fafc] to-transparent z-10" />
+
+                    <div
+                      className="animate-topper-scroll"
+                      style={{
+                        animationDuration: `${Math.max(18, toppers.length * 6)}s`,
+                        animationPlayState: topperPaused ? 'paused' : 'running',
+                      }}
+                    >
+                      {[...toppers, ...toppers].map((topper, idx) => {
+                        const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                          topper.name || 'Topper'
+                        )}&background=0c2356&color=ffc700&bold=true&size=512`;
+
+                        return (
+                          <div
+                            key={`${topper._id}-${idx}`}
+                            className="w-80 flex-shrink-0 mr-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition overflow-hidden"
+                          >
+                            <div className="relative w-full h-64 bg-slate-100 overflow-hidden">
+                              <img
+                                src={topper.photo || fallbackAvatar}
+                                alt={topper.name}
+                                className="w-full h-full object-cover object-top"
+                                onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.src = fallbackAvatar;
+                                }}
+                              />
+                              <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0c2356]/90 text-[#ffc700] text-[10px] font-extrabold flex items-center space-x-1 shadow">
+                                <Trophy className="w-3 h-3" />
+                                <span>TOPPER</span>
+                              </div>
+                              {topper.rankOrScore && (
+                                <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#ffc700] text-[#0c2356] text-xs font-extrabold shadow">
+                                  {topper.rankOrScore}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="p-5 text-center">
+                              <h3 className="text-lg font-black text-[#0c2356] truncate">
+                                {topper.name}
+                              </h3>
+                              <p className="text-xs font-mono font-bold text-[#163b96] mt-0.5">
+                                Roll No: {topper.rollNumber}
+                              </p>
+                              {(topper.examOrBatch || topper.year) && (
+                                <p className="text-xs text-slate-500 font-medium mt-1.5 truncate">
+                                  {[topper.examOrBatch, topper.year].filter(Boolean).join(' • ')}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
       {/* About Section - Matches WhatsApp Image 2026-11-08 at 9.13.22 AM.jpeg */}
       <section id="about" className="py-20 sm:py-28 bg-[#f8fafc]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -336,15 +583,15 @@ const LandingPage = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="hidden md:block lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-900">
                 <img
                   src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=800"
                   alt="Classroom Physics Teaching"
                   className="w-full h-96 object-cover opacity-90 hover:scale-105 transition duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0c2356] via-transparent to-transparent"></div>
-                <div className="absolute bottom-6 left-6 right-6 text-white">
+                <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0c2356] via-transparent to-transparent"></div>
+                <div className="hidden md:block absolute bottom-6 left-6 right-6 text-white">
                   <span className="text-[10px] font-bold uppercase tracking-wider bg-[#ffc700] text-[#0c2356] px-2.5 py-0.5 rounded-full">
                     Arun Sir Mentorship
                   </span>
@@ -705,11 +952,11 @@ const LandingPage = () => {
             <div className="lg:col-span-5 flex flex-col items-center text-center p-6 bg-gradient-to-br from-[#0c2356] to-[#163b96] text-white rounded-2xl shadow-lg relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-[#ffc700]/10 rounded-full blur-2xl"></div>
 
-              <div className="relative w-28 h-28 rounded-full bg-white p-1 shadow-2xl mb-4 border-2 border-[#ffc700] overflow-hidden">
+              <div className="relative w-full max-w-[260px] h-72 rounded-2xl bg-white p-1 shadow-2xl mb-5 border-2 border-[#ffc700] overflow-hidden">
                 <img
-                  src="/logo.png?v=3"
-                  alt="Physics Mirror Logo"
-                  className="w-full h-full object-contain rounded-full"
+                  src="/Arun_sir.jpeg?v=5"
+                  alt="Arun Sir - Founder & Director"
+                  className="w-full h-full object-cover object-top rounded-xl"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = '/logo.jpg?v=3';
@@ -1215,7 +1462,7 @@ const LandingPage = () => {
                 </p>
                 <p className="flex items-center space-x-2">
                   <Mail className="w-3.5 h-3.5 text-[#ffc700]" />
-                  <span>contact@physicsmirror.com</span>
+                  <span>physicsmirror.office@gmail.com</span>
                 </p>
               </div>
             </div>

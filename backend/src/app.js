@@ -17,6 +17,7 @@ const noticeRoutes = require('./routes/noticeRoutes');
 const enquiryRoutes = require('./routes/enquiryRoutes');
 const dppRoutes = require('./routes/dppRoutes');
 const eventMediaRoutes = require('./routes/eventMediaRoutes');
+const topperRoutes = require('./routes/topperRoutes');
 
 const { errorHandler } = require('./middleware/errorMiddleware');
 const { generalApiRateLimiter } = require('./middleware/rateLimiter');
@@ -130,6 +131,7 @@ app.use('/api/notices', noticeRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/dpp', dppRoutes);
 app.use('/api/events', eventMediaRoutes);
+app.use('/api/toppers', topperRoutes);
 
 // 404 Handler
 app.use((req, res) => {
