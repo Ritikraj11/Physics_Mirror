@@ -21,6 +21,7 @@ import {
   QrCode,
   Video,
   MessageSquare,
+  AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -60,6 +61,7 @@ const Sidebar = ({ role = 'admin', isOpen = true, onClose }) => {
     { name: 'Manage Attendance', path: '/faculty/attendance', icon: CalendarCheck },
     { name: 'Upload DPP', path: '/faculty/dpp', icon: FileUp },
     { name: 'Collect Fee & Receipts', path: '/faculty/payments', icon: CreditCard },
+    { name: 'Due Payments', path: '/faculty/due-payments', icon: AlertCircle },
     { name: 'Post Events & Videos', path: '/faculty/events', icon: Video },
   ];
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Info, BookOpen, Check, AlertCircle } from 'lucide-react';
+import { X, Info, BookOpen, Check, AlertCircle, UserCheck } from 'lucide-react';
 import api from '../services/api';
 
 const NewAdmissionModal = ({
@@ -9,12 +9,14 @@ const NewAdmissionModal = ({
   initialCourses = [],
   initialBatches = [],
   editingStudent = null,
+  onSelectExisting = null,
 }) => {
   const [courses, setCourses] = useState(initialCourses);
   const [batches, setBatches] = useState(initialBatches);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [existingMatch, setExistingMatch] = useState(null);
 
   const getDefaultForm = () => ({
     studentId: '',
@@ -44,9 +46,46 @@ const NewAdmissionModal = ({
     if (isOpen) {
       setError('');
       setSuccessMsg('');
+      setExistingMatch(null);
       fetchInitialData();
     }
   }, [isOpen, editingStudent]);
+
+  // Detect existing student by Name + Father/Guardian Name + Mobile combined
+  useEffect(() => {
+    if (!isOpen || editingStudent) {
+      setExistingMatch(null);
+      return;
+    }
+
+    const name = (formData.name || '').trim();
+    const guardianName = (formData.guardianName || '').trim();
+    const mobile = (formData.mobile || '').trim();
+
+    if (!name || !guardianName || mobile.replace(/\D/g, '').length < 10) {
+      setExistingMatch(null);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.post(
+          '/students/check-existing',
+          { name, guardianName, mobile },
+          { skipLoading: true }
+        );
+        if (res.data?.exists && res.data?.data) {
+          setExistingMatch(res.data.data);
+        } else {
+          setExistingMatch(null);
+        }
+      } catch {
+        // ignore background check failures
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [isOpen, editingStudent, formData.name, formData.guardianName, formData.mobile]);
 
   const fetchInitialData = async () => {
     try {
@@ -206,6 +245,9 @@ const NewAdmissionModal = ({
         }
       }
     } catch (err) {
+      if (err.response?.data?.existingStudent) {
+        setExistingMatch(err.response.data.existingStudent);
+      }
       setError(err.response?.data?.message || `Failed to ${editingStudent ? 'update student' : 'submit admission'}`);
     } finally {
       setLoading(false);
@@ -348,14 +390,14 @@ const NewAdmissionModal = ({
 
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
-                  Guardian Name
+                  Father&apos;s / Guardian Name
                 </label>
                 <input
                   type="text"
                   name="guardianName"
                   value={formData.guardianName}
                   onChange={handleChange}
-                  placeholder="Parent / Guardian Name"
+                  placeholder="Father's / Guardian Name"
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1a56db] focus:border-transparent outline-none transition"
                 />
               </div>
@@ -389,6 +431,82 @@ const NewAdmissionModal = ({
               </div>
 
             </div>
+
+            {/* Existing Student Detection Banner */}
+            {existingMatch && !editingStudent && (
+              <div className="p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl space-y-3 animate-in fade-in duration-150">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 text-amber-900">
+                    <UserCheck className="w-5 h-5 text-amber-700 flex-shrink-0" />
+                    <div>
+                      <h4 className="text-xs font-black uppercase tracking-wider">
+                        Existing Student Detected!
+                      </h4>
+                      <p className="text-[11px] text-amber-800">
+                        A student with matching Name, Father&apos;s Name, and Mobile Number already exists.
+                      </p>
+                    </div>
+                  </div>
+                  {onSelectExisting && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectExisting(existingMatch)}
+                      className="px-3.5 py-1.5 bg-[#0c2356] hover:bg-[#163b96] text-[#ffc700] font-bold text-xs rounded-xl shadow-sm transition self-start sm:self-auto"
+                    >
+                      Load &amp; Edit Existing Data
+                    </button>
+                  )}
+                </div>
+
+                <div className="bg-white rounded-xl p-3.5 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center gap-4 text-xs">
+                  <img
+                    src={
+                      existingMatch.photo ||
+                      `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                        existingMatch.name || 'S'
+                      )}&background=0c2356&color=ffc700&bold=true`
+                    }
+                    alt={existingMatch.name}
+                    className="w-16 h-16 rounded-xl object-cover border-2 border-[#ffc700] flex-shrink-0"
+                  />
+                  <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Student ID</span>
+                      <span className="font-mono font-bold text-[#0c2356]">{existingMatch.studentId}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Name</span>
+                      <span className="font-bold text-slate-900">{existingMatch.name}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Father&apos;s Name</span>
+                      <span className="font-semibold text-slate-800">{existingMatch.guardianName || '—'}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Mobile</span>
+                      <span className="font-mono font-semibold text-slate-800">{existingMatch.mobile}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Class &amp; Batch</span>
+                      <span className="font-semibold text-[#163b96]">
+                        {existingMatch.targetClass} •{' '}
+                        {existingMatch.enrolledCourses?.[0]?.batchName || 'General'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Fee Status</span>
+                      <span className="font-bold text-emerald-700">
+                        Paid: ₹{(existingMatch.feePaid || 0).toLocaleString('en-IN')}
+                      </span>{' '}
+                      /{' '}
+                      <span className="font-bold text-rose-600">
+                        Due: ₹{(existingMatch.pendingFee || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Section 2: Initial Course Enrollment */}

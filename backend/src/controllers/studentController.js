@@ -69,6 +69,53 @@ const getStudentById = async (req, res, next) => {
   }
 };
 
+const escapeRegex = (str = '') => String(str).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const findExistingStudentByIdentity = async ({ name, guardianName, mobile }) => {
+  const cleanName = String(name || '').trim();
+  const cleanGuardian = String(guardianName || '').trim();
+  const cleanMobile = String(mobile || '').trim();
+
+  if (!cleanName || !cleanGuardian || !cleanMobile) return null;
+
+  const digitsOnly = cleanMobile.replace(/\D/g, '');
+  const mobileConditions = [{ mobile: cleanMobile }, { guardianMobile: cleanMobile }];
+  if (digitsOnly.length >= 10) {
+    const last10 = digitsOnly.slice(-10);
+    const mobileTailRegex = new RegExp(`${escapeRegex(last10)}$`);
+    mobileConditions.push({ mobile: mobileTailRegex }, { guardianMobile: mobileTailRegex });
+  }
+
+  return Student.findOne({
+    name: { $regex: `^\\s*${escapeRegex(cleanName)}\\s*$`, $options: 'i' },
+    guardianName: { $regex: `^\\s*${escapeRegex(cleanGuardian)}\\s*$`, $options: 'i' },
+    $or: mobileConditions,
+  })
+    .populate('enrolledCourses.course', 'name code totalFee')
+    .populate('enrolledCourses.batch', 'name timeSlot targetClass facultyName');
+};
+
+// @desc    Detect existing student by Name + Father/Guardian Name + Mobile combined
+// @route   POST /api/students/check-existing
+// @access  Private (Admin)
+const checkExistingStudent = async (req, res, next) => {
+  try {
+    const { name, guardianName, mobile } = req.body;
+    if (!name || !guardianName || !mobile) {
+      return res.status(200).json({ success: true, exists: false, data: null });
+    }
+
+    const match = await findExistingStudentByIdentity({ name, guardianName, mobile });
+    res.status(200).json({
+      success: true,
+      exists: Boolean(match),
+      data: match || null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // @desc    Create new student admission (New Admission Modal)
 // @route   POST /api/students
 // @access  Admin only
@@ -95,6 +142,18 @@ const createStudent = async (req, res, next) => {
       photo,
       seatNumber,
     } = req.body;
+
+    // Prevent duplicate student when Name + Father/Guardian Name + Mobile combined already exist
+    if (name && guardianName && mobile) {
+      const existingMatch = await findExistingStudentByIdentity({ name, guardianName, mobile });
+      if (existingMatch) {
+        return res.status(409).json({
+          success: false,
+          message: `Existing student detected (${existingMatch.studentId} - ${existingMatch.name}) with matching Name, Father's Name, and Mobile.`,
+          existingStudent: existingMatch,
+        });
+      }
+    }
 
     const generatedId = studentId || (await generateNextStudentId());
     const finalEmail = (email || `${generatedId.toLowerCase()}@physicsmirror.com`).toLowerCase();
@@ -496,4 +555,5 @@ module.exports = {
   deleteStudent,
   generateNextStudentId,
   verifyStudentById,
+  checkExistingStudent,
 };

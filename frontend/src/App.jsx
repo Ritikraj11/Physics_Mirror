@@ -32,6 +32,7 @@ import FacultyStudents from './pages/faculty/FacultyStudents';
 import FacultyAssignedBatches from './pages/faculty/FacultyAssignedBatches';
 import FacultyAttendance from './pages/faculty/FacultyAttendance';
 import FacultyDPP from './pages/faculty/FacultyDPP';
+import FacultyDuePayments from './pages/faculty/FacultyDuePayments';
 
 // Student Pages
 import StudentDashboard from './pages/student/StudentDashboard';
@@ -79,6 +80,7 @@ function App() {
         <Route path="attendance" element={<FacultyAttendance />} />
         <Route path="dpp" element={<FacultyDPP />} />
         <Route path="payments" element={<AdminPayments />} />
+        <Route path="due-payments" element={<FacultyDuePayments />} />
         <Route path="events" element={<ManageEvents />} />
       </Route>
 

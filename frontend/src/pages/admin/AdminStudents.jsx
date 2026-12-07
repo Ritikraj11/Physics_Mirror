@@ -528,6 +528,7 @@ const AdminStudents = () => {
         initialCourses={courses}
         initialBatches={batches}
         editingStudent={editingStudent}
+        onSelectExisting={(student) => setEditingStudent(student)}
       />
 
       {/* Collect Fee Modal */}
