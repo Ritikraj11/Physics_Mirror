@@ -1264,7 +1264,7 @@ const LandingPage = () => {
                     PHYSICS <span className="text-[#ffc700]">MIRROR</span>
                   </h3>
                   <p className="text-sm font-semibold text-sky-200 mt-1">
-                    Pipradih, Jhajha, District – Jamui, Bihar, India.
+                    Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308.
                   </p>
                 </div>
 
@@ -1276,7 +1276,7 @@ const LandingPage = () => {
                         Location & Directions
                       </h4>
                       <p className="text-xs text-sky-100 leading-relaxed mt-1">
-                        Located approximately <strong>100 metres west of Sadar Hospital, Jhajha</strong>, and approximately <strong>20 metres east of the residence of Former MLA Dr. Ravindra Yadav</strong>, along the same road.
+                        Located <strong>Opposite Go Bazaar Shopping Mall</strong>, on <strong>DSM College Road, Purani Bazar, Jhajha</strong>, Bihar 811308.
                       </p>
                     </div>
                   </div>
@@ -1288,7 +1288,7 @@ const LandingPage = () => {
                         Find Us Easily
                       </h4>
                       <p className="text-xs text-sky-100 font-semibold mt-1">
-                        Pipradih, Jhajha, Jamui, Bihar.
+                        Opposite Go Bazaar Shopping Mall, Purani Bazar, Jhajha, Bihar 811308.
                       </p>
                     </div>
                   </div>
@@ -1298,7 +1298,7 @@ const LandingPage = () => {
               {/* Action Buttons */}
               <div className="pt-6 border-t border-sky-400/20 flex flex-col sm:flex-row items-stretch sm:items-center space-y-3 sm:space-y-0 sm:space-x-4 relative z-10">
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=Pipradih,+Jhajha,+Jamui,+Bihar"
+                  href="https://www.google.com/maps/search/?api=1&query=Opposite+Go+Bazaar+Shopping+Mall,+DSM+College+Road,+Purani+Bazar,+Jhajha,+Bihar+811308"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3 bg-[#ffc700] hover:bg-[#eeb900] text-[#0c2356] font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center space-x-2"
@@ -1344,15 +1344,15 @@ const LandingPage = () => {
                   <ul className="text-xs text-slate-600 space-y-2">
                     <li className="flex items-center space-x-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#163b96]"></span>
-                      <span><strong>Sadar Hospital, Jhajha</strong> (100 metres east of institute)</span>
+                      <span><strong>Go Bazaar Shopping Mall</strong> (Directly Opposite)</span>
                     </li>
                     <li className="flex items-center space-x-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#163b96]"></span>
-                      <span><strong>Residence of Former MLA Dr. Ravindra Yadav</strong> (20m west)</span>
+                      <span><strong>DSM College Road</strong>, Purani Bazar, Jhajha</span>
                     </li>
                     <li className="flex items-center space-x-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#163b96]"></span>
-                      <span>Located along main connecting road in Pipradih, Jhajha</span>
+                      <span>Purani Bazar, Jhajha, Bihar 811308</span>
                     </li>
                   </ul>
                 </div>
@@ -1448,13 +1448,10 @@ const LandingPage = () => {
                 <p className="font-bold text-white tracking-wide">PHYSICS MIRROR</p>
                 <p className="flex items-start space-x-2">
                   <MapPin className="w-4 h-4 text-[#ffc700] mt-0.5 flex-shrink-0" />
-                  <span className="leading-snug">Pipradih, Jhajha,<br />District – Jamui, Bihar, India.</span>
-                </p>
-                <p className="text-[11px] text-slate-400 pl-6 leading-relaxed">
-                  ~100m West of Sadar Hospital, Jhajha & ~20m East of Former MLA Dr. Ravindra Yadav's residence.
+                  <span className="leading-snug">Opposite Go Bazaar Shopping Mall,<br />DSM College Road, Purani Bazar,<br />Jhajha, Bihar 811308.</span>
                 </p>
                 <p className="text-xs text-[#ffc700] pl-6 font-semibold">
-                  Find Us Easily – Pipradih, Jhajha, Jamui, Bihar.
+                  Find Us Easily – Purani Bazar, Jhajha, Bihar 811308.
                 </p>
                 <p className="flex items-center space-x-2 pt-1">
                   <Phone className="w-3.5 h-3.5 text-[#ffc700]" />
@@ -1470,7 +1467,7 @@ const LandingPage = () => {
           </div>
 
           <div className="pt-6 text-center text-xs text-slate-500">
-            <p>© {new Date().getFullYear()} Physics Mirror. Pipradih, Jhajha, Jamui, Bihar. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Physics Mirror. Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308. All rights reserved.</p>
           </div>
         </div>
       </footer>
@@ -1482,7 +1479,7 @@ const LandingPage = () => {
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <h3 className="text-base font-bold text-[#0c2356]">Admission Enquiry</h3>
-                <p className="text-xs text-slate-500">Pipradih, Jhajha, Jamui, Bihar • Mentored by Arun Sir</p>
+                <p className="text-xs text-slate-500">Purani Bazar, Jhajha, Bihar 811308 • Mentored by Arun Sir</p>
               </div>
               <button onClick={() => setEnquiryModalOpen(false)} className="text-slate-400 hover:text-slate-700">
                 ✕

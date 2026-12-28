@@ -413,7 +413,7 @@ export const StudentIdCardContent = ({ student, inline = false, onClose, allowCu
                 {prefs.showFooter && (
                   <div className={`${theme.headerBg} text-white px-4 py-2.5 flex items-center justify-between text-[9px]`}>
                     <div>
-                      <p className="font-bold text-white/90">Pipradih, Jhajha, Bihar</p>
+                      <p className="font-bold text-white/90">Purani Bazar, Jhajha, Bihar 811308</p>
                       <p className="text-white/70">Helpline: +91 87339 12347</p>
                     </div>
                     <div className="text-right">
@@ -517,7 +517,7 @@ export const StudentIdCardContent = ({ student, inline = false, onClose, allowCu
                 {/* Footer */}
                 {prefs.showFooter && (
                   <div className="bg-slate-50 border-t border-slate-200 px-5 py-2 flex items-center justify-between text-[9px] text-slate-600">
-                    <span>Pipradih, Jhajha, District – Jamui, Bihar • +91 87339 12347</span>
+                    <span>Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308 • +91 87339 12347</span>
                     <span className="font-extrabold text-[#0c2356]">ARUN SIR (Director)</span>
                   </div>
                 )}

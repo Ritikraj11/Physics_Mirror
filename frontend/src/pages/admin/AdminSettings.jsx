@@ -443,7 +443,7 @@ const AdminSettings = () => {
 
             <div>
               <h4 className="text-lg font-black text-white">PHYSICS MIRROR</h4>
-              <p className="text-xs text-sky-200 mt-0.5">Pipradih, Jhajha, District – Jamui, Bihar, India.</p>
+              <p className="text-xs text-sky-200 mt-0.5">Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308.</p>
             </div>
 
             <div className="pt-3 border-t border-sky-800/60 space-y-2 text-xs text-slate-300">
@@ -457,7 +457,7 @@ const AdminSettings = () => {
               </p>
               <p className="flex items-start space-x-2">
                 <MapPin className="w-3.5 h-3.5 text-[#ffc700] mt-0.5 flex-shrink-0" />
-                <span>~100m West of Sadar Hospital, Jhajha</span>
+                <span>Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha</span>
               </p>
             </div>
           </div>

@@ -3,7 +3,7 @@
 > **Production-Grade MERN Institute Management System & Student Learning Portal**  
 > **Live Production URL:** [https://www.physicsmirror.co.in](https://www.physicsmirror.co.in) (also accessible via [https://physicsmirror.co.in](https://physicsmirror.co.in))  
 > **Director & Mentor:** Arun Sir  
-> **Campus Location:** Pipradih, Jhajha, District – Jamui, Bihar, India (PIN: 811308)  
+> **Campus Location:** Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308  
 > **Tagline:** *"See Physics clearly. Score brilliantly."*
 
 ---
@@ -121,7 +121,7 @@ flowchart LR
 
 ### Phase Breakdown:
 1. **Phase 1: Domain Analysis & Wireframing**
-   - Mapped the physical coaching operations of Arun Sir in Pipradih, Jhajha (Class 9th–12th, JEE/NEET syllabi, 6 timed batch slots, fee installments, attendance records).
+   - Mapped the physical coaching operations of Arun Sir at Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308 (Class 9th–12th, JEE/NEET syllabi, 6 timed batch slots, fee installments, attendance records).
    - Translated reference mobile screenshots and operational requirements into concrete UI wireframes.
 2. **Phase 2: Database Schema & Architecture Design**
    - Designed 10 Mongoose models balancing relational consistency with NoSQL document flexibility (e.g., embedding `enrolledCourses` inside `Student` for fast reads, while referencing `Payment` models for audit trails).
@@ -188,8 +188,8 @@ To ensure top rankings for local physics coaching searches across Jhajha, Jamui,
 
 ### 1. Primary SEO Meta Tags:
 - **Title:** `Physics Mirror | Premier Physics Coaching for JEE, NEET & Boards by Arun Sir`
-- **Meta Description:** Concise, keyword-optimized description featuring Arun Sir, concept-first pedagogy, Class 9th–12th, JEE/NEET, and location in Pipradih, Jhajha, Bihar.
-- **Keywords:** `Physics Mirror, Arun Sir Physics, Physics Coaching Jhajha, JEE Physics Jamui, NEET Physics Bihar, Class 11 Physics, Class 12 Physics, Pipradih Jhajha Coaching`.
+- **Meta Description:** Concise, keyword-optimized description featuring Arun Sir, concept-first pedagogy, Class 9th–12th, JEE/NEET, and location at Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308.
+- **Keywords:** `Physics Mirror, Arun Sir Physics, Physics Coaching Jhajha, JEE Physics Jamui, NEET Physics Bihar, Class 11 Physics, Class 12 Physics, Purani Bazar Jhajha Coaching`.
 - **Canonical URL:** `<link rel="canonical" href="https://www.physicsmirror.co.in/" />` to prevent duplicate indexing across apex and www domains.
 
 ### 2. Local & Geographic SEO (Google Maps & Local Search):
@@ -217,12 +217,12 @@ Embedded in `index.html` for Google Knowledge Graph and Search Rich Snippets:
   "url": "https://www.physicsmirror.co.in/",
   "logo": "https://www.physicsmirror.co.in/logo.png?v=3",
   "image": "https://www.physicsmirror.co.in/logo.png?v=3",
-  "description": "Premier physics coaching institute for Class 9th to 12th, JEE Mains & Advanced, and NEET mentored by Arun Sir in Pipradih, Jhajha, Bihar.",
+  "description": "Premier physics coaching institute for Class 9th to 12th, JEE Mains & Advanced, and NEET mentored by Arun Sir at Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar, Jhajha, Bihar 811308.",
   "telephone": "+918733912347",
   "email": "contact@physicsmirror.com",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Pipradih, ~100m West of Sadar Hospital",
+    "streetAddress": "Opposite Go Bazaar Shopping Mall, DSM College Road, Purani Bazar",
     "addressLocality": "Jhajha",
     "addressRegion": "Bihar",
     "postalCode": "811308",
@@ -239,7 +239,7 @@ Embedded in `index.html` for Google Knowledge Graph and Search Rich Snippets:
     "jobTitle": "Director & Senior Physics Faculty"
   },
   "sameAs": [
-    "https://www.google.com/maps/search/?api=1&query=Pipradih,+Jhajha,+Jamui,+Bihar"
+    "https://www.google.com/maps/search/?api=1&query=Opposite+Go+Bazaar+Shopping+Mall,+DSM+College+Road,+Purani+Bazar,+Jhajha,+Bihar+811308"
   ]
 }
 </script>

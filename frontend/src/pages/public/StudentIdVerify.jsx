@@ -227,7 +227,7 @@ const StudentIdVerify = () => {
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                   <span className="flex items-center space-x-1">
                     <MapPin className="w-3.5 h-3.5 text-[#0c2356]" />
-                    <span>Pipradih, Jhajha, Bihar</span>
+                    <span>Opposite Go Bazaar Shopping Mall, Purani Bazar, Jhajha, Bihar 811308</span>
                   </span>
                   <span className="font-bold text-[#0c2356]">Mentored by Arun Sir</span>
                 </div>

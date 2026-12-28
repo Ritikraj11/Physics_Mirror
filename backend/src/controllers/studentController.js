@@ -517,7 +517,7 @@ const verifyStudentById = async (req, res, next) => {
         </div>
 
         <div style="margin-top:16px;padding-top:12px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;font-size:11px;color:#64748b;">
-          <span>Pipradih, Jhajha, Bihar</span>
+          <span>Opposite Go Bazaar Shopping Mall, Purani Bazar, Jhajha, Bihar 811308</span>
           <strong style="color:#0c2356;">Mentored by Arun Sir</strong>
         </div>
       </div>
